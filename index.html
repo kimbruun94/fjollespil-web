@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spil</title>
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbf7f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1b19" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="index.webmanifest">
+<link rel="apple-touch-icon" href="icons/logikleg.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Spil">
+<style>
+:root{
+  --surface:#fbf7f0;
+  --text:#2b2a27;
+  --text-muted:#6b665d;
+  --border:#e4ddd0;
+  --accent:#2f6f8f;
+  --focus:#2f6f8f;
+  --hover:#f3ede2;
+  --font:system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --surface:#1c1b19;
+    --text:#ece8e1;
+    --text-muted:#a39d92;
+    --border:#38352f;
+    --accent:#8cc4de;
+    --focus:#8cc4de;
+    --hover:#26241f;
+  }
+}
+*{box-sizing:border-box}
+html{background:var(--surface)}
+body{
+  margin:0;min-height:100vh;background:var(--surface);color:var(--text);
+  font-family:var(--font);font-weight:400;font-size:18px;line-height:1.5;
+  padding:max(48px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+}
+main{max-width:560px;margin:0 auto}
+h1{font-size:32px;font-weight:500;margin:0 0 8px;line-height:1.2}
+.lead{color:var(--text-muted);margin:0 0 32px}
+ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--border)}
+li{border-bottom:1px solid var(--border)}
+a.game{display:block;padding:20px 12px;color:var(--text);text-decoration:none;transition:background-color 150ms ease}
+a.game:hover{background:var(--hover)}
+a.game:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.name{display:block;font-size:22px;font-weight:500;color:var(--accent)}
+.desc{display:block;color:var(--text-muted);font-size:16px}
+h2{font-size:18px;font-weight:500;margin:40px 0 8px}
+ol{margin:0;padding-left:22px;color:var(--text-muted)}
+ol li{border:0;margin:4px 0}
+.status{margin-top:32px;color:var(--text-muted);font-size:15px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Spil</h1>
+  <p class="lead">Vælg et spil. Alle baner er åbne.</p>
+  <ul>
+    <li><a class="game" href="fjollespil.html"><span class="name">Fjollespil</span><span class="desc">Fjollede lege med lyd, farver og dyr</span></a></li>
+    <li><a class="game" href="logikleg.html"><span class="name">Logikleg</span><span class="desc">18 øer med sortering, labyrinter, puslespil og mønstre</span></a></li>
+  </ul>
+  <h2>Læg et spil på hjemmeskærmen</h2>
+  <ol>
+    <li>Åbn spillet i Safari.</li>
+    <li>Tryk på Del og vælg Føj til hjemmeskærm.</li>
+    <li>Spillet åbner nu i fuld skærm og virker også uden internet.</li>
+  </ol>
+  <p class="status" id="status" role="status">Gør klar til brug uden internet…</p>
+</main>
+<script>
+(function(){
+  var s=document.getElementById('status');
+  if(!('serviceWorker' in navigator)){s.textContent='Denne browser kan ikke gemme spillene til brug uden internet.';return}
+  navigator.serviceWorker.register('sw.js').then(function(){return navigator.serviceWorker.ready})
+    .then(function(){s.textContent='Klar til brug uden internet.'})
+    .catch(function(){s.textContent='Kunne ikke gemme spillene til brug uden internet. De virker stadig online.'});
+})();
+</script>
+</body>
+</html>

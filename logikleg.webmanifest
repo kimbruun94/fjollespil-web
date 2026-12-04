@@ -1,0 +1,12 @@
+{
+  "name": "Logikleg",
+  "short_name": "Logikleg",
+  "lang": "da",
+  "start_url": "logikleg.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#9fe3fa",
+  "theme_color": "#9fe3fa",
+  "icons": [{ "src": "icons/logikleg.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any" }]
+}

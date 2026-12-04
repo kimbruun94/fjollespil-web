@@ -1,0 +1,12 @@
+{
+  "name": "Spil",
+  "short_name": "Spil",
+  "lang": "da",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#fbf7f0",
+  "theme_color": "#fbf7f0",
+  "icons": [{ "src": "icons/logikleg.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any" }]
+}

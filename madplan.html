@@ -1,0 +1,1667 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ugens madplan</title>
+<meta name="description" content="Madplan for familien baseret på ugens tilbud">
+<script>try { const t = localStorage.getItem('madplan.v1.theme'); if (t === '"light"' || t === '"dark"') document.documentElement.dataset.theme = JSON.parse(t); } catch (e) {}</script>
+<link href="https://cdn.jsdelivr.net/npm/daisyui@5.8.1/daisyui.css" rel="stylesheet" type="text/css">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* DaisyUI-tema "madplan": varme neutraler, urtegrøn primær. Ingen dybde/støj = ingen skygger eller gradienter */
+:root:root{
+  --color-base-100:#fffdf9; --color-base-200:#f6f2ea; --color-base-300:#e3dccf; --color-base-content:#22201b;
+  --color-primary:#2e6a4c; --color-primary-content:#ffffff;
+  --color-secondary:#b5532f; --color-secondary-content:#ffffff;
+  --color-accent:#b5532f; --color-accent-content:#ffffff;
+  --color-neutral:#2b2822; --color-neutral-content:#f6f2ea;
+  --color-info:#2f5f8a; --color-info-content:#ffffff;
+  --color-success:#2e6a4c; --color-success-content:#ffffff;
+  --color-warning:#94650f; --color-warning-content:#ffffff;
+  --color-error:#a33d22; --color-error-content:#ffffff;
+  --radius-selector:.5rem; --radius-field:.625rem; --radius-box:1rem;
+  --size-selector:.25rem; --size-field:.25rem; --border:1px; --depth:0; --noise:0;
+  --text-2:#6b655a; --text-3:#8a8376; --deal:#2e6a4c; --warm:#b5532f;
+  --nav-bg:#f6f2ea; --img-bg:#ffffff; --float-shadow:0 16px 40px rgba(40,30,15,.18);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:root:not([data-theme="light"]){
+    --color-base-100:#1e1d1a; --color-base-200:#151412; --color-base-300:#34322d; --color-base-content:#efebe3;
+    --color-primary:#82c7a3; --color-primary-content:#0f2419;
+    --color-secondary:#e79a78; --color-secondary-content:#2a140b;
+    --color-accent:#e79a78; --color-accent-content:#2a140b;
+    --color-neutral:#efebe3; --color-neutral-content:#151412;
+    --color-error:#f0a08a; --color-error-content:#2a120b;
+    --text-2:#aaa397; --text-3:#857f74; --deal:#8fd1ae; --warm:#e79a78;
+    --nav-bg:#151412; --float-shadow:0 16px 40px rgba(0,0,0,.5);
+    color-scheme:dark;
+  }
+}
+:root:root[data-theme="dark"]{
+  --color-base-100:#1e1d1a; --color-base-200:#151412; --color-base-300:#34322d; --color-base-content:#efebe3;
+  --color-primary:#82c7a3; --color-primary-content:#0f2419;
+  --color-secondary:#e79a78; --color-secondary-content:#2a140b;
+  --color-accent:#e79a78; --color-accent-content:#2a140b;
+  --color-neutral:#efebe3; --color-neutral-content:#151412;
+  --color-error:#f0a08a; --color-error-content:#2a120b;
+  --text-2:#aaa397; --text-3:#857f74; --deal:#8fd1ae; --warm:#e79a78;
+  --nav-bg:#151412; --float-shadow:0 16px 40px rgba(0,0,0,.5);
+  color-scheme:dark;
+}
+
+/* Husregler: kun regular og medium, ingen versaler */
+body{margin:0;background:var(--color-base-200);color:var(--color-base-content);font:16px/1.55 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.btn,.tab,.stat-value,.fieldset-legend,.card-title,h1,h2,h3,strong,b{font-weight:500}
+.btn{text-transform:none}
+.modal-box,.toast .alert{box-shadow:var(--float-shadow)}
+.btn:not(.btn-primary):not(.btn-ghost):not(.btn-link):not(:checked){background:var(--color-base-100);border-color:var(--color-base-300)}
+.join-item.btn:checked{background:var(--color-primary);border-color:var(--color-primary);color:var(--color-primary-content)}
+.toast .alert{background:var(--color-neutral);color:var(--color-neutral-content);border:0}
+
+.wrap{max-width:720px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(120px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left))}
+h1,h2,.serif{font-family:"Fraunces",Georgia,"Times New Roman",serif;letter-spacing:-.01em}
+h1{font-size:2.1rem;line-height:1.15;margin:2px 0 6px}
+h2{font-size:1.3rem;margin:28px 0 10px}
+h3{font-size:1rem;margin:0}
+.kicker{color:var(--warm);font-size:.95rem;margin:0}
+.lede{color:var(--text-2);margin:0;max-width:32em}
+.muted{color:var(--text-2)}
+.meta{font-size:.85rem;color:var(--text-2)}
+.fetch-status{font-size:.85rem;color:var(--text-3);margin:10px 0 0}
+.fetch-status.err{color:var(--color-error)}
+.price,.on-offer{color:var(--deal)}
+.price{font-weight:500}
+.spread{display:flex;gap:12px;justify-content:space-between;align-items:flex-start}
+
+/* Faner: DaisyUI tabs-box, fast i bunden på mobil */
+.tabs-nav{margin:20px 0 4px;position:sticky;top:8px;z-index:5;width:100%}
+.tabs-nav .tab{flex:1}
+@media (max-width:640px){
+  .tabs-nav{position:fixed;left:0;right:0;top:auto;bottom:0;margin:0;border-radius:0;padding:8px max(8px, env(safe-area-inset-right)) max(14px, calc(env(safe-area-inset-bottom) + 6px)) max(8px, env(safe-area-inset-left));background:var(--nav-bg);border-top:1px solid var(--color-base-300);box-shadow:var(--float-shadow)}
+  .tabs-nav .tab{padding-inline:2px;font-size:.78rem}
+  h1{font-size:1.8rem}
+  .toast{margin-bottom:calc(84px + env(safe-area-inset-bottom))}
+}
+
+/* Overblik */
+.stats{width:100%;margin:18px 0 16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:hidden}
+.stat{min-width:0;padding-inline:14px}
+.stat-desc{white-space:normal;line-height:1.3}
+.stat-value{font-family:"Fraunces",Georgia,serif;font-size:1.7rem}
+.stat-value small{font-size:.6em;color:var(--text-2)}
+
+/* Dagskort */
+.day{display:grid;grid-template-columns:56px 1fr;gap:16px;padding:16px;margin:12px 0}
+.day.locked{border-color:var(--color-primary)}
+.day-date{display:flex;flex-direction:column;align-items:center;padding-top:2px;color:var(--text-2)}
+.day-date .dow,.day-date .mon{font-size:.8rem}
+.day-date .dnum{font-family:"Fraunces",Georgia,serif;font-size:1.9rem;line-height:1.05;color:var(--color-base-content)}
+.day.today .day-date .dnum,.day.today .day-date .dow{color:var(--warm)}
+.day-body{min-width:0}
+.day .title{display:block;font-family:"Fraunces",Georgia,serif;font-size:1.25rem;line-height:1.25;font-weight:500;margin:0 0 4px;background:none;border:0;padding:0;color:inherit;text-align:left;cursor:pointer;transition:color .15s}
+.day .title:hover{color:var(--color-primary)}
+.locked-note{color:var(--color-primary)}
+.deals{list-style:none;margin:12px 0 4px;padding:0;border-top:1px solid var(--color-base-300)}
+.deals li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--color-base-300);font-size:.875rem}
+.deals li:last-child{border-bottom:0}
+.deals .where{display:block;color:var(--text-3);font-size:.8rem}
+.deals .amount{text-align:right;white-space:nowrap}
+.deals .before{display:block;color:var(--text-3);font-size:.75rem;text-decoration:line-through}
+.empty{font-size:.85rem;color:var(--text-3);margin:10px 0 0}
+
+/* Lister inde i DaisyUI-kort */
+.rows{list-style:none;margin:0;padding:0}
+.rows > li{border-bottom:1px solid var(--color-base-300);padding:12px 0}
+.rows > li:last-child{border-bottom:0}
+.check{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.check .name{transition:color .15s}
+.check.done .name{text-decoration:line-through;color:var(--text-3)}
+.name{font-weight:500}
+.offer{display:flex;gap:14px;align-items:center}
+.offer img{width:60px;height:60px;object-fit:contain;background:var(--img-bg);border-radius:var(--radius-field);border:1px solid var(--color-base-300);flex:none}
+.recipe-row{width:100%;text-align:left;background:none;border:0;padding:2px 0;font:inherit;color:inherit;cursor:pointer;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.recipe-row .name{font-family:"Fraunces",Georgia,serif;font-size:1.08rem}
+.recipe-row:hover .name{color:var(--color-primary)}
+.recipe-row .count{font-size:.8rem;color:var(--deal);white-space:nowrap;text-align:right}
+.searchbar{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 12px}
+.searchbar .input{flex:1;min-width:180px}
+
+/* Formularer */
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+.form .full{grid-column:1/-1}
+.form .fieldset{padding:0}
+.stores{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 12px}
+/* Ældre iPhone-Safari skjuler ikke altid en lukket dialog med daisyUI's modal-klasse */
+dialog.modal:not([open]){display:none !important}
+.modal-box h2{font-size:1.5rem;margin:0}
+.modal-box ul.ing{padding-left:20px;margin:8px 0;list-style:disc}
+.modal-box ol{padding-left:22px;list-style:decimal}
+.modal-box li{margin:4px 0}
+.modal-box ol li{margin:8px 0}
+.deal-note{color:var(--deal);font-size:.85rem}
+[hidden]{display:none !important}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.small{font-size:.875rem}
+.form > label{display:flex;flex-direction:column;gap:6px;font-size:.85rem;color:var(--text-2)}
+.form > label.inline{flex-direction:row;align-items:center;gap:10px;color:inherit;font-size:1rem}
+@media (max-width:520px){
+  .form{grid-template-columns:1fr}
+  .day{grid-template-columns:42px 1fr;gap:12px;padding:14px}
+  .day-date .dnum{font-size:1.6rem}
+  .stat{padding:12px}
+  .stat-value{font-size:1.4rem}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none !important;animation:none !important}}
+</style>
+<link rel="manifest" href="madplan.webmanifest">
+<link rel="apple-touch-icon" href="icons/madplan.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Madplan">
+<script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="spread" style="align-items:center"><p class="kicker" id="kicker">Uge</p><button class="btn btn-sm btn-ghost" id="btn-theme" type="button">Lys tilstand</button></div>
+    <h1>Ugens madplan</h1>
+    <p class="lede">Aftensmad til familien, valgt efter hvad der er på tilbud i jeres butikker.</p>
+  </header>
+
+  <nav class="tabs tabs-box tabs-nav" role="tablist" aria-label="Sektioner">
+    <button class="tab tab-active" role="tab" id="tab-plan" aria-controls="p-plan" aria-selected="true">Madplan</button>
+    <button class="tab" role="tab" id="tab-shop" aria-controls="p-shop" aria-selected="false" tabindex="-1">Indkøb</button>
+    <button class="tab" role="tab" id="tab-offers" aria-controls="p-offers" aria-selected="false" tabindex="-1">Tilbud</button>
+    <button class="tab" role="tab" id="tab-recipes" aria-controls="p-recipes" aria-selected="false" tabindex="-1">Opskrifter</button>
+    <button class="tab" role="tab" id="tab-settings" aria-controls="p-settings" aria-selected="false" tabindex="-1">Indstillinger</button>
+  </nav>
+
+  <p class="fetch-status" id="status" role="status" aria-live="polite">Henter tilbud…</p>
+
+  <section id="p-plan" role="tabpanel" aria-labelledby="tab-plan">
+    <div class="stats stats-horizontal bg-base-100 border border-base-300" id="summary"></div>
+    <div class="flex flex-wrap gap-2">
+      <button class="btn btn-primary" id="btn-generate">Lav ny madplan</button>
+      <button class="btn" id="btn-add-dish">Tilføj ret</button>
+      <button class="btn" id="btn-home">Det har vi hjemme</button>
+      <button class="btn btn-ghost" id="btn-refresh">Hent tilbud igen</button>
+    </div>
+    <div id="days"></div>
+  </section>
+
+  <section id="p-shop" role="tabpanel" aria-labelledby="tab-shop" hidden>
+    <div class="flex flex-wrap gap-2 mt-4">
+      <button class="btn" id="btn-copy">Kopiér liste</button>
+      <button class="btn" id="btn-share" hidden>Del liste</button>
+      <button class="btn btn-ghost" id="btn-uncheck">Fjern flueben</button>
+    </div>
+    <div id="shop"></div>
+  </section>
+
+  <section id="p-offers" role="tabpanel" aria-labelledby="tab-offers" hidden>
+    <div class="searchbar">
+      <input type="search" class="input" id="offer-q" placeholder="Søg i alle tilbud, fx kylling eller laks" autocomplete="off" aria-label="Søg i alle tilbud fra jeres butikker">
+    </div>
+    <div id="offers"></div>
+  </section>
+
+  <section id="p-recipes" role="tabpanel" aria-labelledby="tab-recipes" hidden>
+    <div class="searchbar">
+      <input type="search" class="input" id="recipe-q" placeholder="Søg i opskrifter" autocomplete="off" aria-label="Søg i opskrifter">
+      <select class="select w-auto" id="recipe-p" aria-label="Filtrér efter type">
+        <option value="">Alle typer</option>
+        <option value="okse">Oksekød</option>
+        <option value="gris">Svinekød</option>
+        <option value="kylling">Kylling</option>
+        <option value="fisk">Fisk</option>
+        <option value="veg">Vegetar</option>
+        <option value="fav">Favoritter</option>
+        <option value="own">Egne retter</option>
+      </select>
+      <button class="btn btn-primary" id="btn-add-recipe">Tilføj egen ret</button>
+    </div>
+    <div class="card card-border bg-base-100 px-4"><ul class="rows" id="recipes"></ul></div>
+    <div id="recipe-web"></div>
+  </section>
+
+  <section id="p-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+    <form class="form mt-4" id="settings" onsubmit="return false">
+      <fieldset class="fieldset"><legend class="fieldset-legend">Voksne</legend><input class="input w-full" type="number" name="voksne" min="1" max="10"></fieldset>
+      <fieldset class="fieldset"><legend class="fieldset-legend">Børn</legend><input class="input w-full" type="number" name="born" min="0" max="10"></fieldset>
+      <fieldset class="fieldset"><legend class="fieldset-legend">Antal aftener</legend>
+        <select class="select w-full" name="dage"><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></fieldset>
+      <fieldset class="fieldset"><legend class="fieldset-legend">Planen starter</legend>
+        <select class="select w-full" name="start"><option value="idag">I dag</option><option value="mandag">Næste mandag</option></select></fieldset>
+      <fieldset class="fieldset"><legend class="fieldset-legend">Vegetaraftener pr. uge</legend>
+        <select class="select w-full" name="veg"><option>0</option><option>1</option><option>2</option><option>3</option></select></fieldset>
+      <fieldset class="fieldset"><legend class="fieldset-legend">Restedage pr. uge</legend>
+        <select class="select w-full" name="rester"><option value="0">Ingen</option><option value="1">1</option><option value="2">2</option></select>
+        <p class="label">En ret laves dobbelt, og resten spises dagen efter</p></fieldset>
+      <fieldset class="fieldset"><legend class="fieldset-legend">Maks. tid i køkkenet</legend>
+        <select class="select w-full" name="maxTid"><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option><option value="120">Ingen grænse</option></select></fieldset>
+      <fieldset class="fieldset full"><legend class="fieldset-legend">Saml indkøbet i færre butikker</legend>
+        <select class="select w-full" name="samle"><option value="fra">Fra: køb altid det billigste, uanset butik</option><option value="lidt">Lidt: hvis det højst koster 10 % eller 3 kr mere pr. vare</option><option value="normal">Normal: hvis det højst koster 20 % eller 6 kr mere pr. vare</option><option value="meget">Meget: hvis det højst koster 35 % eller 12 kr mere pr. vare</option></select>
+        <p class="label">Varer, der kun er lidt dyrere, flyttes til den butik, hvor I køber flest ting</p></fieldset>
+      <label class="label full text-base-content"><input type="checkbox" class="checkbox checkbox-primary" name="kunBorn"> Kun børnevenlige retter</label>
+      <fieldset class="fieldset full"><legend class="fieldset-legend">Undgå</legend>
+        <input class="input w-full" type="text" name="undgaa" placeholder="fx fisk, svampe, champignon">
+        <p class="label">Kommasepareret</p></fieldset>
+      <div class="card card-border bg-base-100 full"><div class="card-body p-4">
+        <h3 class="card-title text-base">Fravalgte retter</h3>
+        <ul class="rows" id="blocked"></ul>
+      </div></div>
+      <div class="card card-border bg-base-100 full"><div class="card-body p-4">
+        <h3 class="card-title text-base">Butikker</h3>
+        <div class="stores" id="stores"></div>
+      </div></div>
+      <div class="card card-border bg-base-100 full"><div class="card-body p-4">
+        <h3 class="card-title text-base">Fælles madplan</h3>
+        <div id="sync-box"></div>
+      </div></div>
+      <fieldset class="fieldset full"><legend class="fieldset-legend">Udseende</legend>
+        <div class="join" role="radiogroup" aria-label="Udseende">
+          <input class="join-item btn" type="radio" name="theme" value="system" aria-label="Som systemet">
+          <input class="join-item btn" type="radio" name="theme" value="light" aria-label="Lys">
+          <input class="join-item btn" type="radio" name="theme" value="dark" aria-label="Mørk">
+        </div>
+        <p class="label">Skifter med det samme</p></fieldset>
+      <div class="full">
+        <button class="btn btn-primary" id="btn-save">Gem og lav ny madplan</button>
+      </div>
+      <p class="full meta">Tilbuddene hentes fra eTilbudsavis (Tjek) og gemmes på denne enhed i seks timer. Alle indstillinger, favoritter og flueben gemmes kun i denne browser.</p>
+    </form>
+  </section>
+</div>
+
+<dialog id="dlg" class="modal modal-bottom sm:modal-middle" aria-labelledby="dlg-title">
+  <div class="modal-box" id="dlg-body"></div>
+  <form method="dialog" class="modal-backdrop"><button tabindex="-1">Luk</button></form>
+</dialog>
+<div class="toast toast-center toast-bottom z-50" id="toast-wrap" role="status" aria-live="polite"><div class="alert" id="toast" hidden></div></div>
+
+<script>
+'use strict';
+/* ---------- Butikker (dealer-id'er fra Tjek/eTilbudsavis) ---------- */
+const DEALERS = [
+  {id:'9ba51', n:'Netto'}, {id:'11deC', n:'REMA 1000'}, {id:'bdf5A', n:'føtex'}, {id:'93f13', n:'Bilka'},
+  {id:'71c90', n:'Lidl'}, {id:'DWZE1w', n:'365discount'}, {id:'267e1m', n:'MENY'}, {id:'c1edq', n:'Kvickly'},
+  {id:'0b1e8', n:'SuperBrugsen'}, {id:'d311fg', n:'Brugsen'}, {id:'65caN', n:'Løvbjerg'}, {id:'88ddE', n:'SPAR'},
+  {id:'603dfL', n:'Min Købmand'}
+];
+const API = 'https://squid-api.tjek.com/v2/offers';
+
+/* ---------- Ingredienser: navn, kategori, søgemønster i tilbud, udelukkelser ---------- */
+const CAT = {kod:'Kød', fisk:'Fisk', mejeri:'Mejeri og æg', gront:'Frugt og grønt', kolonial:'Kolonial', frost:'Frost', brod:'Brød', andet:'Øvrige varer'};
+const INGR = {
+  hakket_okse:['hakket oksekød','kod','hakket oksek|hakket okse|oksekød,? hakket|mesterhakket.*okse|hakket.*oksekød'],
+  hakket_gris:['hakket grisekød','kod','hakket grisek|hakket svinek|grisekød,? hakket|mesterhakket.*gris|hakket.*grisekød','kalv'],
+  hakket_grisekalv:['hakket grise- og kalvekød','kod','grise- og kalv|gris og kalv|kalv og flæsk|flæsk og kalv|svine- og kalv|kalv- og gris'],
+  hakket_kylling:['hakket kyllingekød','kod','hakket kylling'],
+  kyllingebryst:['kyllingebryst','kod','kyllingebryst|kyllingefilet|inderfilet','pålæg|nugget|paneret|salat|spyd'],
+  kyllingelaar:['kyllingelår','kod','kyllingelår|kyllingeoverlår|kyllingeunderlår|lårfilet|overlår|underlår|lår med ryg','pålæg|paneret|kalkun'],
+  hel_kylling:['hel kylling','kod','hel(?:e)? (?:dansk |fransk |økologisk |fritgående )?kylling|kylling,? hel'],
+  svinemorbrad:['svinemørbrad','kod','mørbrad','okse|kalv|lam|sauce|svampe'],
+  nakkefilet:['nakkefilet eller nakkekoteletter','kod','nakkefilet|nakkekotelet|svinenakke|nakkesteg'],
+  koteletter:['koteletter','kod','kotelet'],
+  flaesk:['stegeflæsk','kod','stegeflæsk|flæsk i skiver|brystflæsk|flæskeskiver'],
+  bacon:['bacon','kod','bacon','chips|snack|chili|postej'],
+  poelser:['pølser','kod','pølser|wienerpølse|grillpølse|frankfurter|hotdogpølse','spegepølse|pålæg|medister|rullepølse|leverpostej'],
+  medister:['medisterpølse','kod','medister'],
+  oksebof:['bøffer af oksekød','kod','bøf|entrecote|culotte|tykkam|ribeye|rib-eye|flanksteak|oksemørbrad','hakke|sandwich|burger|pålæg|frikadelle|bøfsalat|tomat|bøffer af gris|svin|kalkun|kalv|bøffel'],
+  laks:['laksefilet','fisk','(?:^|[^a-zæøå])laks','røget|røge|gravad|pålæg|kattemad|smørrebrød|salat|rogn|pate|postej|indbagt|nøglehulsret|røræg|sauce|spinat'],
+  torsk:['torsk eller anden hvid fisk','fisk','torsk|sejfilet|hvid fisk|rødspætte|fiskefilet|kulmule|pangasius|hvilling','lever|rogn|frikadelle|olie|kattemad'],
+  tun:['tun på dåse','fisk','tun(?:$|[^a-zæøå])|tunfisk','salat|mousse|pålæg|kattemad'],
+  fiskefrikadeller:['fiskefrikadeller','fisk','fiskefrikadelle'],
+  skinke:['skinke i tern eller skiver','kod','skinke|hamburgerryg','parma|serrano|salat|kylling|skinkeost|langkål|culotte'],
+  aeg:['æg','mejeri','(?:^|[^a-zæøå])æg(?:$|[^a-zæøå])|skrabeæg|frilandsæg|økologiske æg','chokolade|påske|salat'],
+  linser:['røde linser','kolonial','linser','chokolade'],
+  kikaerter:['kikærter','kolonial','kikærter'],
+  kidney:['kidneybønner','kolonial','kidneybønner|chilibønner|bønner i chili|sorte bønner'],
+  tofu:['tofu','mejeri','tofu'],
+  halloumi:['halloumi','mejeri','halloumi|grilloumi|grillost|grill ost'],
+  feta:['feta','mejeri','feta|salattern|salatost'],
+  revet_ost:['revet ost','mejeri','revet (?:ost|mozzarella|cheddar|gratin|pizza)|pizzatopping|pizza topping|ost,? revet|revne ost'],
+  skiveost:['ost i skiver','mejeri','skiveost|ost i skiver|cheddar i skiver|burgerost'],
+  mozzarella:['mozzarella','mejeri','mozzarella','revet|pizza'],
+  parmesan:['parmesan','mejeri','parmesan|parmigiano|grana padano|pecorino'],
+  floede:['madlavningsfløde eller piskefløde','mejeri','fløde','(?:^|[^a-zæøå])is(?:$|[^a-zæøå])|flødebolle|flødeis|kaffe|karamel|chokolade|flødeskum|kartofler|sovs|sauce|flødeost|jævner|labneh|havarti'],
+  creme_fraiche:['creme fraiche','mejeri','creme fraiche|cremefraiche|crème fraîche|creme fraîche','dip|dressing'],
+  maelk:['mælk','mejeri','mælk','chokolade|kakao|kokosmælk|kærnemælk|mælkesnitte|mælkebøtte|havre|soja|mandel|ris|mælkecreme|småkage'],
+  smoer:['smør','mejeri','smør|kærgården|lurpak|bakkedal','smørrebrød|smørepålæg|chokolade|kiks|kage|cookie|jordnød|peanut|nødde|brød'],
+  pasta:['pasta','kolonial','pasta|spaghetti|penne|fusilli|tagliatelle|makaroni|farfalle|rigatoni','sauce|salat|færdigret|pastaret|lasagne'],
+  lasagne:['lasagneplader','kolonial','lasagneplade|lasagne plader'],
+  ris:['ris','kolonial','(?:^|[^a-zæøå])ris(?:$|[^a-zæøå])|jasminris|basmatiris|parboiled','risalamande|risengrød|riskiks|grødris|rismælk|chokolade|kage|lasagne|risret|karry|carbonara'],
+  kartofler:['kartofler','gront','kartofler|kartoffel','chips|mos|pulver|frit|pommes|søde|salat|mel|flødekart|rösti|kroket|croquet|både|ovnkartofler'],
+  soede_kartofler:['søde kartofler','gront','søde kartofler|sød kartoffel|søde kartoffel','frit|chips'],
+  tortilla:['tortillas','brod','tortilla|wraps','chips'],
+  pizzadej:['pizzadej','mejeri','pizzadej|pizzabund'],
+  taertedej:['tærtedej','mejeri','tærtedej|butterdej|tærtebund|tærteplade'],
+  burgerboller:['burgerboller','brod','burgerbolle|briochebolle'],
+  nudler:['nudler','kolonial','nudler|noodles'],
+  rugbroed:['rugbrød','brod','rugbrød','chips|kiks|snack'],
+  loeg:['løg','gront','(?:^|[^a-zæøå])løg(?:$|[^a-zæøå])|gule løg|rødløg','stegte|ristede|løgringe|syltede'],
+  hvidloeg:['hvidløg','gront','hvidløg','smør|dressing|brød|flute|sauce|creme|dip|baguette|mayonnaise'],
+  gulerod:['gulerødder','gront','gulerød|gulerod','juice|kage|salat'],
+  broccoli:['broccoli','gront','broccoli','sris|blanding'],
+  blomkaal:['blomkål','gront','blomkål','gratin|sris|blanding'],
+  peberfrugt:['peberfrugter','gront','peberfrugt|snackpeber'],
+  tomater:['tomater','gront','(?:^|[^a-zæøå])tomat(?:er)?(?:$|[^a-zæøå])|bøftomat|blommetomat|tomater på stilk','hakkede|flåede|ketchup|puré|pure|soltørrede|suppe|sauce|dåse|passata|juice|tun|culotte|(?:med|i) tomat'],
+  cherrytomater:['cherrytomater','gront','cherrytomat|snacktomat|cocktailtomat','dåse|hakkede'],
+  agurk:['agurk','gront','agurk','salat|syltet|asier'],
+  salat:['salat','gront','iceberg|hjertesalat|romaine|rucola|salatmix|babyleaf|salathoved|feldsalat|spidssalat','kartoffel|pasta|dressing'],
+  spinat:['spinat','gront','spinat','tærte|pizza|lasagne'],
+  porre:['porrer','gront','porre'],
+  squash:['squash','gront','squash|courgette|zucchini','sodavand|cola|saft|drik|faxe'],
+  champignon:['champignon','gront','champignon|østershat|portobello','sauce|suppe'],
+  majs:['majs','kolonial','majs','chips|popcorn|stivelse|cornflakes|kage|kolbe|kylling'],
+  aerter:['ærter','frost','(?:^|[^a-zæøå])ærter|haveærter|grønne ærter','suppe|gule'],
+  groenne_boenner:['grønne bønner','frost','grønne bønner|haricots'],
+  citron:['citron','gront','citron','citronsaft|citronvand|sodavand|citronte|kage|måne|limonade|drik'],
+  aebler:['æbler','gront','(?:^|[^a-zæøå])æble(?:r)?(?:$|[^a-zæøå])','most|juice|kage|chips|grød|mos|eddike|saft|sodavand|cider|tærte|skiver'],
+  hvidkaal:['hvidkål eller spidskål','gront','hvidkål|spidskål'],
+  roedkaal:['rødkål','kolonial','rødkål'],
+  roedbeder:['syltede rødbeder','kolonial','rødbede'],
+  wokgroent:['wokgrøntsager','frost','wokgrønt|wokblanding|grøntsagsblanding|wok-grønt|frosne grøntsager|grøntsagsmix'],
+  hakkede_tomater:['hakkede tomater','kolonial','hakkede tomater|flåede tomater|tomater i dåse|tomater på dåse|passata|knuste tomater'],
+  tomatpure:['tomatpuré','kolonial','tomatpuré|tomatpure|tomatkoncentrat'],
+  kokosmaelk:['kokosmælk','kolonial','kokosmælk|coconut milk'],
+  pesto:['pesto','kolonial','pesto'],
+  tacokrydderi:['tacokrydderi','kolonial','taco ?krydderi|taco seasoning|taco spice|taco mix','chips|sauce|shells|tortilla'],
+  persille:['persille','gront','persille','rod'],
+  flaeskesteg:['flæskesteg','kod','flæskesteg|ribbensteg','pålæg|sandwich|chips|færdig|sovs|sauce']
+};
+const W = {kod:6, fisk:6, mejeri:2, gront:1.5, kolonial:1.5, frost:1.5, brod:1.5};
+const GLOBAL_EXC = /foder|kattemad|hundemad|hundesnack|tyggeben|legetøj|shampoo/i;
+const RX = {};
+for (const [k, v] of Object.entries(INGR)) {
+  RX[k] = {inc: new RegExp(v[2], 'i'), exc: v[3] ? new RegExp(v[3], 'i') : null};
+}
+
+/* ---------- Opskrifter (4 personer) ---------- */
+const PROT = {okse:'Oksekød', gris:'Svinekød', kylling:'Kylling', fisk:'Fisk', veg:'Vegetar'};
+const RECIPES = [
+{id:'bolognese',t:'Spaghetti bolognese',p:'okse',tid:40,b:1,ing:[['hakket_okse',500,'g'],['loeg',1,'stk'],['hvidloeg',2,'fed'],['gulerod',2,'stk'],['hakkede_tomater',2,'dåse'],['tomatpure',.5,'tube'],['pasta',500,'g'],['parmesan',40,'g']],basis:'olie, salt, peber, oregano',steps:['Hak løg og hvidløg, og riv gulerødderne fint.','Brun kødet i lidt olie. Tilsæt løg, hvidløg og gulerod, og steg et par minutter.','Tilsæt hakkede tomater, tomatpuré og krydderier. Lad sovsen simre under låg i 20 minutter.','Kog pastaen efter anvisningen på pakken.','Server med revet parmesan.']},
+{id:'lasagne',t:'Lasagne',p:'okse',tid:75,b:1,ing:[['hakket_okse',500,'g'],['loeg',1,'stk'],['hvidloeg',2,'fed'],['gulerod',2,'stk'],['hakkede_tomater',2,'dåse'],['lasagne',250,'g'],['maelk',5,'dl'],['smoer',40,'g'],['revet_ost',150,'g'],['salat',1,'stk']],basis:'hvedemel, olie, salt, peber, muskatnød',steps:['Lav kødsovs: brun kødet, tilsæt hakket løg, hvidløg, revne gulerødder og tomater. Simr 15 minutter.','Lav hvid sovs: smelt smør, rør 3 spsk mel i, og pisk mælken i lidt ad gangen. Kog op og smag til med salt og muskat.','Læg kødsovs, lasagneplader og hvid sovs i lag i et ovnfast fad. Slut med hvid sovs og revet ost.','Bag ved 200 grader i ca. 35 minutter.','Server med en grøn salat.']},
+{id:'tacos',t:'Tacos med oksekød',p:'okse',tid:25,b:1,ing:[['hakket_okse',500,'g'],['tacokrydderi',1,'pose'],['tortilla',8,'stk'],['salat',1,'stk'],['tomater',3,'stk'],['agurk',1,'stk'],['majs',1,'dåse'],['revet_ost',150,'g'],['creme_fraiche',2,'dl']],basis:'olie',steps:['Brun kødet, tilsæt tacokrydderi og en smule vand, og lad det simre et par minutter.','Snit salat, tomater og agurk. Hæld vandet fra majsen.','Varm tortillas på en tør pande eller i ovnen.','Sæt det hele på bordet, så alle kan fylde deres egne tacos.']},
+{id:'chili',t:'Chili con carne med ris',p:'okse',tid:45,b:0,ing:[['hakket_okse',500,'g'],['loeg',1,'stk'],['hvidloeg',2,'fed'],['peberfrugt',1,'stk'],['hakkede_tomater',2,'dåse'],['kidney',1,'dåse'],['ris',300,'g'],['creme_fraiche',2,'dl']],basis:'olie, spidskommen, paprika, chili, salt, peber',steps:['Hak løg, hvidløg og peberfrugt.','Brun kødet med løg og hvidløg. Tilsæt krydderier og peberfrugt.','Tilsæt tomater og skyllede bønner, og lad retten simre i 25 minutter.','Kog risene.','Server med ris og creme fraiche. Hold chilien mild, hvis børnene skal spise med.']},
+{id:'hakkeboef',t:'Hakkebøf med bløde løg og kartofler',p:'okse',tid:35,b:1,ing:[['hakket_okse',600,'g'],['loeg',3,'stk'],['kartofler',1000,'g'],['smoer',30,'g'],['aerter',300,'g']],basis:'salt, peber, bouillon, hvedemel',steps:['Kog kartoflerne.','Snit løgene og steg dem bløde i smør ved middel varme i 15 minutter.','Form kødet til 4 bøffer, krydr med salt og peber, og steg dem 3-4 minutter på hver side.','Lav evt. en sovs på panden med vand, bouillon og lidt mel.','Varm ærterne og server.']},
+{id:'burger',t:'Hjemmelavede burgere med ovnkartofler',p:'okse',tid:40,b:1,ing:[['hakket_okse',500,'g'],['burgerboller',4,'stk'],['skiveost',4,'skiver'],['salat',1,'stk'],['tomater',2,'stk'],['agurk',.5,'stk'],['loeg',1,'stk'],['kartofler',800,'g']],basis:'olie, salt, peber, ketchup, dressing',steps:['Skær kartoflerne i både, vend dem i olie og salt, og bag dem ved 220 grader i 30 minutter.','Form kødet til 4 bøffer og steg dem 3-4 minutter på hver side. Læg ost på til sidst.','Rist bollerne let.','Byg burgerne med salat, tomat, agurk og løg.']},
+{id:'shepherds',t:'Hakkekødstærte med kartoffelmos',p:'okse',tid:60,b:1,ing:[['hakket_okse',500,'g'],['loeg',1,'stk'],['gulerod',2,'stk'],['aerter',200,'g'],['hakkede_tomater',1,'dåse'],['kartofler',1000,'g'],['maelk',1.5,'dl'],['smoer',30,'g'],['revet_ost',100,'g']],basis:'salt, peber, timian, bouillon',steps:['Kog kartoflerne og mos dem med mælk, smør og salt.','Brun kødet med hakket løg og revne gulerødder. Tilsæt tomater, bouillon og timian, og simr 10 minutter. Rør ærterne i.','Kom kødet i et ovnfast fad, fordel mosen over, og drys med ost.','Bag ved 200 grader i 20 minutter, til overfladen er gylden.']},
+{id:'boef',t:'Bøf med ovnkartofler og salat',p:'okse',tid:40,b:0,ing:[['oksebof',600,'g'],['kartofler',1000,'g'],['salat',1,'stk'],['tomater',3,'stk'],['agurk',1,'stk'],['smoer',30,'g']],basis:'olie, salt, peber, rosmarin',steps:['Skær kartoflerne i tern, vend dem i olie, salt og rosmarin, og bag ved 220 grader i 30 minutter.','Tag bøfferne ud af køleskabet en halv time før.','Steg bøfferne på en meget varm pande 2-4 minutter på hver side, og lad dem hvile i 5 minutter.','Lav en salat af salat, tomat og agurk.']},
+{id:'frikadeller',t:'Frikadeller med kartofler og råkost',p:'gris',tid:50,b:1,ing:[['hakket_grisekalv',500,'g'],['loeg',1,'stk'],['aeg',1,'stk'],['maelk',1,'dl'],['kartofler',1000,'g'],['gulerod',4,'stk'],['aebler',1,'stk'],['smoer',30,'g']],basis:'hvedemel, salt, peber',steps:['Rør kødet med revet løg, æg, mælk, 3 spsk mel, salt og peber. Lad farsen hvile 15 minutter.','Kog kartoflerne.','Form frikadeller med en spiseske og steg dem i smør 5-6 minutter på hver side.','Riv gulerødder og æble til råkost.']},
+{id:'bolleikarry',t:'Boller i karry med ris',p:'gris',tid:60,b:1,ing:[['hakket_grisekalv',500,'g'],['loeg',2,'stk'],['aeg',1,'stk'],['maelk',1,'dl'],['porre',1,'stk'],['aebler',1,'stk'],['floede',1,'dl'],['ris',300,'g'],['smoer',30,'g']],basis:'hvedemel, karry, bouillon, salt, peber',steps:['Rør en fars af kødet, 1 revet løg, æg, mælk, 2 spsk mel, salt og peber.','Kog 1 liter vand med bouillon. Form små boller og kog dem i 8 minutter. Gem vandet.','Steg hakket løg, porre og æble i smør med 2 spsk karry. Rør 3 spsk mel i, og spæd op med kogevandet.','Tilsæt fløde og bollerne, og varm igennem.','Server med ris.']},
+{id:'koedboller-tomat',t:'Kødboller i tomatsovs med pasta',p:'gris',tid:40,b:1,ing:[['hakket_grisekalv',500,'g'],['aeg',1,'stk'],['loeg',1,'stk'],['hvidloeg',2,'fed'],['hakkede_tomater',2,'dåse'],['pasta',500,'g'],['parmesan',40,'g']],basis:'rasp, olie, salt, peber, basilikum',steps:['Rør kødet med æg, 3 spsk rasp, salt og peber. Form små kødboller.','Brun kødbollerne i olie. Tag dem af panden.','Steg hakket løg og hvidløg, tilsæt tomater, og lad sovsen simre i 10 minutter.','Kom kødbollerne i sovsen og lad dem simre 10 minutter mere.','Kog pastaen og server med parmesan.']},
+{id:'karry-gris',t:'Karrygryde med hakket grisekød',p:'gris',tid:30,b:1,ing:[['hakket_gris',500,'g'],['loeg',1,'stk'],['porre',1,'stk'],['aebler',1,'stk'],['floede',1.5,'dl'],['ris',300,'g']],basis:'karry, bouillon, olie, salt',steps:['Kog risene.','Brun kødet med hakket løg og 1-2 spsk karry.','Tilsæt porre og æble i tern, 2 dl vand og lidt bouillon. Lad det simre 10 minutter.','Rør fløden i og smag til. Server med ris.']},
+{id:'morbradgryde',t:'Mørbradgryde med champignon',p:'gris',tid:35,b:1,ing:[['svinemorbrad',600,'g'],['champignon',250,'g'],['loeg',1,'stk'],['floede',2.5,'dl'],['peberfrugt',1,'stk'],['ris',300,'g']],basis:'paprika, olie, salt, peber, bouillon',steps:['Kog risene.','Skær mørbraden i skiver og brun dem i olie. Tag dem af panden.','Steg løg, champignon og peberfrugt. Tilsæt paprika.','Tilsæt fløde og lidt bouillon, kom kødet tilbage og lad det simre 10 minutter.']},
+{id:'stegt-flaesk',t:'Stegt flæsk med persillesovs',p:'gris',tid:45,b:1,ing:[['flaesk',1000,'g'],['kartofler',1200,'g'],['maelk',5,'dl'],['smoer',40,'g'],['persille',1,'bdt'],['roedbeder',1,'glas']],basis:'hvedemel, salt, peber',steps:['Kog kartoflerne.','Steg flæsket sprødt på en pande eller bag det på bagepapir ved 200 grader i 25-30 minutter.','Smelt smør, rør 3 spsk mel i, og pisk mælken i. Kog sovsen igennem i 5 minutter.','Hak persillen og rør den i sovsen. Smag til med salt.','Server med kartofler og rødbeder.']},
+{id:'koteletter-fad',t:'Koteletter i fad med champignon',p:'gris',tid:45,b:1,ing:[['koteletter',800,'g'],['loeg',1,'stk'],['champignon',250,'g'],['floede',2.5,'dl'],['ris',300,'g'],['broccoli',1,'stk']],basis:'paprika, olie, salt, peber, bouillon',steps:['Brun koteletterne på begge sider og læg dem i et ovnfast fad.','Steg løg og champignon, tilsæt fløde, paprika og lidt bouillon, og hæld det over kødet.','Bag ved 200 grader i 20-25 minutter.','Server med ris og dampet broccoli.']},
+{id:'nakke',t:'Nakkekoteletter med kartofler og bønner',p:'gris',tid:35,b:1,ing:[['nakkefilet',800,'g'],['kartofler',1000,'g'],['groenne_boenner',300,'g'],['smoer',30,'g']],basis:'salt, peber, timian',steps:['Kog kartoflerne.','Krydr kødet med salt, peber og timian, og steg det 4-5 minutter på hver side.','Kog bønnerne 3-4 minutter og vend dem i lidt smør.']},
+{id:'poelser-mos',t:'Pølser med kartoffelmos og råkost',p:'gris',tid:30,b:1,ing:[['poelser',600,'g'],['kartofler',1000,'g'],['maelk',2,'dl'],['smoer',30,'g'],['gulerod',4,'stk']],basis:'salt, muskatnød, ketchup',steps:['Kog kartoflerne og mos dem med varm mælk, smør, salt og lidt muskat.','Steg eller kog pølserne.','Riv gulerødderne til råkost.']},
+{id:'poelsegryde',t:'Pølsegryde med tomat og ris',p:'gris',tid:30,b:1,ing:[['poelser',500,'g'],['loeg',1,'stk'],['peberfrugt',1,'stk'],['hakkede_tomater',2,'dåse'],['floede',1,'dl'],['ris',300,'g']],basis:'paprika, olie, salt, peber',steps:['Kog risene.','Skær pølserne i skiver og steg dem med løg og peberfrugt.','Tilsæt paprika, tomater og fløde, og lad det simre 10 minutter.','Server med ris.']},
+{id:'medister',t:'Medisterpølse med rødkål og kartofler',p:'gris',tid:40,b:1,ing:[['medister',800,'g'],['kartofler',1000,'g'],['roedkaal',1,'glas'],['smoer',20,'g']],basis:'salt, peber, bouillon, hvedemel',steps:['Kog kartoflerne.','Steg medisterpølsen ved middel varme i 15-20 minutter, og vend den undervejs.','Lav evt. en brun sovs på stegefedtet med vand, bouillon og lidt mel.','Varm rødkålen og server.']},
+{id:'carbonara',t:'Pasta carbonara',p:'gris',tid:20,b:1,ing:[['bacon',200,'g'],['pasta',500,'g'],['aeg',4,'stk'],['parmesan',75,'g'],['salat',1,'stk']],basis:'salt, peber',steps:['Kog pastaen. Gem en kop af kogevandet.','Steg baconen sprød.','Pisk æg og revet parmesan sammen.','Vend den varme pasta med bacon og æggeblandingen af varmen. Spæd med kogevand, så sovsen bliver cremet.','Server med salat.']},
+{id:'braendende',t:'Brændende kærlighed',p:'gris',tid:40,b:1,ing:[['kartofler',1200,'g'],['bacon',250,'g'],['loeg',2,'stk'],['maelk',2,'dl'],['smoer',40,'g'],['roedbeder',1,'glas']],basis:'salt, muskatnød',steps:['Kog kartoflerne og mos dem med varm mælk, smør og salt.','Steg bacon og løg i tern, til baconen er sprød og løgene bløde.','Fordel mosen på tallerkener og hæld bacon og løg i en fordybning i midten.','Server med rødbeder.']},
+{id:'porresuppe',t:'Kartoffel- og porresuppe med bacon',p:'gris',tid:40,b:1,ing:[['porre',3,'stk'],['kartofler',800,'g'],['bacon',150,'g'],['floede',1,'dl'],['rugbroed',4,'skiver']],basis:'bouillon, smør, salt, peber',steps:['Skær porrer og kartofler i stykker og svits dem i smør.','Tilsæt 1,5 liter vand og bouillon, og kog i 20 minutter.','Blend suppen og rør fløden i.','Steg baconen sprød og drys den over. Server med ristet rugbrød.']},
+{id:'pizza',t:'Hjemmelavet pizza',p:'gris',tid:30,b:1,ing:[['pizzadej',2,'stk'],['hakkede_tomater',1,'dåse'],['skinke',150,'g'],['revet_ost',200,'g'],['champignon',150,'g'],['peberfrugt',1,'stk']],basis:'oregano, salt, olie',steps:['Rul dejen ud på bagepapir.','Kog de hakkede tomater ind med oregano og salt til en tyk sovs, og fordel den på bundene.','Lad børnene selv lægge skinke, champignon, peberfrugt og ost på.','Bag ved 225 grader i 12-15 minutter.']},
+{id:'taerte-skinke',t:'Porretærte med skinke',p:'gris',tid:55,b:1,ing:[['taertedej',1,'stk'],['porre',2,'stk'],['skinke',150,'g'],['aeg',4,'stk'],['creme_fraiche',2,'dl'],['revet_ost',100,'g'],['salat',1,'stk']],basis:'salt, peber, smør',steps:['Læg dejen i en tærteform og forbag den ved 200 grader i 10 minutter.','Svits porrerne bløde i smør.','Pisk æg og creme fraiche sammen med salt og peber.','Fordel porrer og skinke i bunden, hæld æggemassen over, og drys med ost.','Bag ved 190 grader i 25-30 minutter. Server med salat.']},
+{id:'aeggekage',t:'Æggekage med bacon og rugbrød',p:'gris',tid:25,b:1,ing:[['aeg',8,'stk'],['maelk',1,'dl'],['bacon',200,'g'],['kartofler',500,'g'],['tomater',3,'stk'],['rugbroed',8,'skiver']],basis:'hvedemel, salt, purløg',steps:['Kog kartoflerne (eller brug rester) og skær dem i skiver.','Steg baconen sprød og tag den af panden.','Pisk æg, mælk, 1 spsk mel og salt sammen. Steg kartoflerne på panden, hæld æggemassen over og lad den stivne ved lav varme under låg.','Top med bacon og tomater. Server med rugbrød.']},
+{id:'karrykylling',t:'Karrykylling med kokosmælk og ris',p:'kylling',tid:30,b:1,ing:[['kyllingebryst',600,'g'],['loeg',1,'stk'],['kokosmaelk',1,'dåse'],['peberfrugt',1,'stk'],['broccoli',1,'stk'],['ris',300,'g']],basis:'karry, olie, salt',steps:['Kog risene.','Skær kyllingen i tern og brun den i olie med hakket løg og 1-2 spsk karry.','Tilsæt peberfrugt, broccolibuketter og kokosmælk. Lad det simre 10 minutter.','Smag til med salt og server med ris.']},
+{id:'ovnlaar',t:'Ovnstegte kyllingelår med rodfrugter',p:'kylling',tid:60,b:1,ing:[['kyllingelaar',1000,'g'],['kartofler',800,'g'],['gulerod',4,'stk'],['loeg',2,'stk'],['citron',1,'stk']],basis:'olie, salt, peber, timian, paprika',steps:['Skær kartofler, gulerødder og løg i stykker og læg dem i en bradepande.','Gnid kyllingelårene med olie, salt, paprika og timian, og læg dem ovenpå.','Bag ved 200 grader i 45-50 minutter.','Pres citron over før servering.']},
+{id:'helkylling',t:'Hel kylling i ovn med kartofler og salat',p:'kylling',tid:90,b:1,ing:[['hel_kylling',1,'stk'],['kartofler',1000,'g'],['citron',1,'stk'],['salat',1,'stk'],['agurk',1,'stk'],['tomater',3,'stk']],basis:'olie, salt, peber, timian',steps:['Fyld kyllingen med citron i både og gnid den med olie, salt og timian.','Læg kartofler i stykker omkring kyllingen.','Steg ved 200 grader i ca. 75 minutter, til kødsaften er klar.','Lad kyllingen hvile 10 minutter, og server med salat.']},
+{id:'kyllingewraps',t:'Kyllingewraps',p:'kylling',tid:25,b:1,ing:[['kyllingebryst',500,'g'],['tortilla',8,'stk'],['salat',1,'stk'],['tomater',3,'stk'],['agurk',1,'stk'],['majs',1,'dåse'],['creme_fraiche',2,'dl']],basis:'paprika, olie, salt',steps:['Skær kyllingen i strimler, krydr med paprika og salt, og steg den i olie.','Snit grøntsagerne.','Varm tortillas og lad alle fylde deres egne wraps.']},
+{id:'pestopasta',t:'Pasta med kylling, pesto og tomater',p:'kylling',tid:25,b:1,ing:[['kyllingebryst',500,'g'],['pasta',500,'g'],['pesto',1,'glas'],['cherrytomater',250,'g'],['spinat',100,'g'],['parmesan',40,'g']],basis:'olie, salt, peber',steps:['Kog pastaen.','Skær kyllingen i tern og steg den gennem.','Vend pasta, kylling, pesto, halverede tomater og spinat sammen.','Server med revet parmesan.']},
+{id:'wok-kylling',t:'Wok med kylling og nudler',p:'kylling',tid:20,b:1,ing:[['kyllingebryst',500,'g'],['nudler',250,'g'],['wokgroent',600,'g'],['hvidloeg',2,'fed']],basis:'soja, olie, ingefær',steps:['Kog nudlerne efter anvisningen.','Skær kyllingen i strimler og steg den på en meget varm pande.','Tilsæt hvidløg og wokgrøntsager, og steg 4-5 minutter.','Vend nudlerne i, og smag til med soja.']},
+{id:'kyllingefrikadeller',t:'Kyllingefrikadeller med kartoffelbåde',p:'kylling',tid:45,b:1,ing:[['hakket_kylling',500,'g'],['aeg',1,'stk'],['loeg',1,'stk'],['kartofler',1000,'g'],['agurk',1,'stk'],['tomater',3,'stk']],basis:'hvedemel, olie, salt, peber',steps:['Skær kartoflerne i både, vend dem i olie og salt, og bag ved 220 grader i 30 minutter.','Rør kødet med æg, revet løg, 2 spsk mel, salt og peber.','Steg frikadellerne 4-5 minutter på hver side.','Server med agurk og tomat.']},
+{id:'kylling-fad',t:'Kylling i fad med fløde og peberfrugt',p:'kylling',tid:40,b:1,ing:[['kyllingebryst',600,'g'],['peberfrugt',2,'stk'],['loeg',1,'stk'],['floede',2.5,'dl'],['revet_ost',100,'g'],['ris',300,'g']],basis:'paprika, salt, peber',steps:['Læg kyllingen i et ovnfast fad med peberfrugt og løg i strimler.','Rør fløde med paprika, salt og peber, og hæld det over.','Drys med ost og bag ved 200 grader i 25-30 minutter.','Server med ris.']},
+{id:'laks-ovn',t:'Laks i ovn med ris og broccoli',p:'fisk',tid:30,b:1,ing:[['laks',600,'g'],['broccoli',1,'stk'],['citron',1,'stk'],['ris',300,'g'],['creme_fraiche',1,'dl']],basis:'olie, salt, peber, dild',steps:['Kog risene.','Læg laksen i et fad, drys med salt og peber, og læg citronskiver ovenpå.','Bag ved 200 grader i 15 minutter.','Damp broccolien, og rør creme fraiche med dild og citronsaft til en sovs.']},
+{id:'laksepasta',t:'Pasta med laks og spinat',p:'fisk',tid:25,b:1,ing:[['laks',400,'g'],['pasta',500,'g'],['floede',2.5,'dl'],['spinat',100,'g'],['citron',1,'stk']],basis:'salt, peber',steps:['Kog pastaen.','Skær laksen i tern og steg den kort på panden.','Tilsæt fløde, revet citronskal og spinat, og lad det simre et par minutter.','Vend pastaen i sovsen og smag til.']},
+{id:'fiskefrikadeller',t:'Fiskefrikadeller med kartofler og råkost',p:'fisk',tid:25,b:1,ing:[['fiskefrikadeller',600,'g'],['kartofler',1000,'g'],['gulerod',4,'stk'],['citron',1,'stk']],basis:'smør, remoulade',steps:['Kog kartoflerne.','Steg fiskefrikadellerne gyldne i smør.','Riv gulerødderne til råkost.','Server med citronbåde og remoulade.']},
+{id:'torsk-ovn',t:'Ovnbagt torsk med porrer og kartofler',p:'fisk',tid:35,b:1,ing:[['torsk',600,'g'],['kartofler',800,'g'],['porre',1,'stk'],['gulerod',2,'stk'],['citron',1,'stk'],['smoer',30,'g']],basis:'salt, peber, dild',steps:['Kog kartoflerne.','Læg porre og gulerod i tynde strimler i et fad, og læg fisken ovenpå.','Kom klatter af smør, citronskiver, salt og peber på.','Bag ved 200 grader i 15-20 minutter.']},
+{id:'fisk-rasp',t:'Stegt fisk i rasp med agurkesalat',p:'fisk',tid:30,b:1,ing:[['torsk',600,'g'],['aeg',1,'stk'],['kartofler',1000,'g'],['agurk',1,'stk'],['smoer',40,'g'],['citron',1,'stk']],basis:'rasp, hvedemel, eddike, sukker, salt',steps:['Kog kartoflerne.','Lav agurkesalat: skær agurken tyndt og vend den i eddike, vand, sukker og salt.','Vend fisken i mel, sammenpisket æg og rasp.','Steg fisken gylden i smør, 3-4 minutter på hver side. Server med citron.']},
+{id:'tunpasta',t:'Pasta med tun og tomat',p:'fisk',tid:20,b:1,ing:[['tun',2,'dåse'],['pasta',500,'g'],['hakkede_tomater',2,'dåse'],['loeg',1,'stk'],['majs',1,'dåse']],basis:'olie, oregano, salt, peber',steps:['Kog pastaen.','Steg hakket løg, tilsæt tomater og oregano, og lad det simre 10 minutter.','Rør tun og majs i sovsen og varm igennem.','Vend pastaen i.']},
+{id:'veg-lasagne',t:'Vegetarlasagne med linser',p:'veg',tid:70,b:1,ing:[['linser',250,'g'],['loeg',1,'stk'],['gulerod',2,'stk'],['squash',1,'stk'],['hakkede_tomater',2,'dåse'],['lasagne',250,'g'],['maelk',5,'dl'],['smoer',40,'g'],['revet_ost',150,'g']],basis:'hvedemel, olie, bouillon, salt, peber, oregano',steps:['Svits løg, revne gulerødder og squash i tern. Tilsæt linser, tomater, 3 dl vand og bouillon. Simr 15 minutter.','Lav hvid sovs af smør, 3 spsk mel og mælk.','Læg linsesovs, plader og hvid sovs i lag. Slut med ost.','Bag ved 200 grader i 35 minutter.']},
+{id:'dal',t:'Dal med røde linser og ris',p:'veg',tid:35,b:0,ing:[['linser',300,'g'],['loeg',1,'stk'],['hvidloeg',2,'fed'],['kokosmaelk',1,'dåse'],['hakkede_tomater',1,'dåse'],['spinat',100,'g'],['ris',300,'g']],basis:'karry, spidskommen, ingefær, olie, salt',steps:['Kog risene.','Svits løg, hvidløg og krydderier i olie.','Tilsæt linser, kokosmælk, tomater og 4 dl vand. Kog i 20 minutter, til linserne er møre.','Rør spinaten i og smag til med salt.']},
+{id:'sin-carne',t:'Vegetarchili med bønner',p:'veg',tid:40,b:0,ing:[['kidney',2,'dåse'],['loeg',1,'stk'],['hvidloeg',2,'fed'],['peberfrugt',2,'stk'],['hakkede_tomater',2,'dåse'],['majs',1,'dåse'],['ris',300,'g'],['creme_fraiche',2,'dl']],basis:'spidskommen, paprika, chili, olie, salt',steps:['Kog risene.','Svits løg, hvidløg og peberfrugt med krydderierne.','Tilsæt tomater, skyllede bønner og majs, og lad det simre 20 minutter.','Server med ris og creme fraiche.']},
+{id:'tomatpasta',t:'Pasta med tomatsovs og mozzarella',p:'veg',tid:25,b:1,ing:[['pasta',500,'g'],['hakkede_tomater',2,'dåse'],['loeg',1,'stk'],['hvidloeg',2,'fed'],['mozzarella',250,'g'],['salat',1,'stk']],basis:'olie, basilikum, salt, sukker',steps:['Kog pastaen.','Svits løg og hvidløg, tilsæt tomater, en knivspids sukker og salt. Simr 15 minutter.','Vend pastaen i sovsen og top med mozzarella i stykker.','Server med salat.']},
+{id:'soede-feta',t:'Søde kartofler med kikærter og feta',p:'veg',tid:45,b:0,ing:[['soede_kartofler',1000,'g'],['kikaerter',2,'dåse'],['feta',200,'g'],['spinat',100,'g'],['citron',1,'stk']],basis:'olie, paprika, spidskommen, salt',steps:['Skær de søde kartofler i tern, vend dem med skyllede kikærter, olie og krydderier.','Bag ved 220 grader i 30 minutter.','Vend spinat i, og smuldr feta over.','Pres citron over før servering.']},
+{id:'halloumi-wraps',t:'Wraps med halloumi',p:'veg',tid:20,b:1,ing:[['halloumi',400,'g'],['tortilla',8,'stk'],['salat',1,'stk'],['tomater',3,'stk'],['agurk',1,'stk'],['creme_fraiche',2,'dl']],basis:'olie',steps:['Skær halloumien i skiver og steg dem gyldne.','Snit grøntsagerne.','Varm tortillas og lad alle fylde deres egne wraps.']},
+{id:'broccolitaerte',t:'Tærte med broccoli og feta',p:'veg',tid:55,b:1,ing:[['taertedej',1,'stk'],['broccoli',1,'stk'],['feta',150,'g'],['aeg',4,'stk'],['creme_fraiche',2,'dl'],['salat',1,'stk']],basis:'salt, peber',steps:['Forbag tærtebunden ved 200 grader i 10 minutter.','Skær broccolien i små buketter og blanchér dem 2 minutter.','Pisk æg og creme fraiche sammen med salt og peber.','Fordel broccoli og feta i bunden, hæld æggemassen over, og bag ved 190 grader i 25-30 minutter.']},
+{id:'tofu-wok',t:'Wok med tofu og nudler',p:'veg',tid:25,b:0,ing:[['tofu',400,'g'],['nudler',250,'g'],['wokgroent',600,'g'],['hvidloeg',2,'fed']],basis:'soja, olie, ingefær, majsstivelse',steps:['Skær tofuen i tern, vend dem i lidt majsstivelse, og steg dem sprøde.','Kog nudlerne.','Steg hvidløg og wokgrøntsager 4-5 minutter.','Vend tofu og nudler i, og smag til med soja.']},
+{id:'kikaertegryde',t:'Kikærtegryde med kokos og ris',p:'veg',tid:30,b:1,ing:[['kikaerter',2,'dåse'],['loeg',1,'stk'],['kokosmaelk',1,'dåse'],['hakkede_tomater',1,'dåse'],['spinat',100,'g'],['ris',300,'g']],basis:'karry, olie, salt',steps:['Kog risene.','Svits løg med karry.','Tilsæt skyllede kikærter, kokosmælk og tomater, og lad det simre 15 minutter.','Rør spinaten i og server med ris.']},
+{id:'blomkaalsgratin',t:'Blomkålsgratin med rugbrød',p:'veg',tid:50,b:1,ing:[['blomkaal',1,'stk'],['aeg',4,'stk'],['maelk',3,'dl'],['smoer',40,'g'],['revet_ost',100,'g'],['rugbroed',8,'skiver']],basis:'hvedemel, salt, muskatnød',steps:['Del blomkålen i buketter og kog dem 5 minutter.','Lav en jævning af smør, 3 spsk mel og mælk. Lad den køle lidt, og rør æggeblommerne i.','Pisk hviderne stive og vend dem i. Kom blomkålen i et fad og hæld massen over.','Drys med ost og bag ved 200 grader i 30 minutter. Server med rugbrød og smør.']}
+];
+RECIPES.push(
+{id:'laar-tomat',t:'Kyllingelår i tomatsovs med pasta',p:'kylling',tid:50,b:1,ing:[['kyllingelaar',1000,'g'],['loeg',1,'stk'],['hvidloeg',2,'fed'],['peberfrugt',1,'stk'],['hakkede_tomater',2,'dåse'],['pasta',400,'g'],['parmesan',40,'g']],basis:'olie, salt, peber, oregano, paprika',steps:['Brun kyllingelårene i olie på alle sider, og krydr med salt, peber og paprika.','Tilsæt hakket løg, hvidløg og peberfrugt i strimler, og steg et par minutter.','Hæld tomaterne over, tilsæt oregano, og lad det simre under låg i 30 minutter.','Kog pastaen og server med sovsen og revet parmesan.']},
+{id:'laar-honning',t:'Kyllingelår med honning og soja, ris og broccoli',p:'kylling',tid:45,b:1,ing:[['kyllingelaar',1000,'g'],['hvidloeg',2,'fed'],['ris',300,'g'],['broccoli',1,'stk'],['citron',1,'stk']],basis:'honning, soja, olie, ingefær',steps:['Rør 3 spsk honning, 4 spsk soja, revet hvidløg, ingefær og saft af en halv citron sammen.','Vend kyllingelårene i marinaden, læg dem i et fad og bag ved 200 grader i 35-40 minutter. Pensl med marinade undervejs.','Kog risene, og damp broccolien de sidste 5 minutter.']},
+{id:'laar-kokos',t:'Kyllingelår i kokoskarry med ris',p:'kylling',tid:45,b:1,ing:[['kyllingelaar',1000,'g'],['loeg',1,'stk'],['kokosmaelk',1,'dåse'],['gulerod',2,'stk'],['spinat',100,'g'],['ris',300,'g']],basis:'karry, olie, salt, bouillon',steps:['Brun kyllingelårene i en gryde og tag dem op.','Svits løg og gulerødder i skiver med 2 spsk karry.','Tilsæt kokosmælk og 1 dl vand med bouillon, læg lårene tilbage og lad det simre under låg i 30 minutter.','Rør spinaten i til sidst og server med ris.']});
+RECIPES.push({id:'flaeskesteg',t:'Flæskesteg med brunede kartofler og rødkål',p:'gris',tid:120,b:1,ing:[['flaeskesteg',1500,'g'],['kartofler',1200,'g'],['roedkaal',1,'glas'],['smoer',40,'g'],['floede',1,'dl']],basis:'salt, peber, laurbærblade, sukker, hvedemel, bouillon',steps:['Skær sværen igennem, hvis den ikke er skåret. Gnid med groft salt i rillerne, og stik laurbærblade ned.','Læg stegen på en rist over en bradepande med 5 dl vand. Steg ved 200 grader i ca. 1 time og 30 minutter, til kernetemperaturen er 65 grader.','Skru op på 250 grader eller tænd grillen de sidste 10-15 minutter, så sværen popper.','Kog kartoflerne. Smelt 3 spsk sukker på en pande, tilsæt smør, og vend halvdelen af kartoflerne i karamellen.','Si skyen fra bradepanden, jævn med mel, og tilsæt fløde til sovs. Varm rødkålen og server.']});
+const R = Object.fromEntries(RECIPES.map(r => [r.id, r]));
+
+/* ---------- Tilstand ---------- */
+const LS = 'madplan.v1.';
+// Et gemt "null" (fx en tom liste fra Firebase) giver standardværdien, så appen aldrig får null i hånden
+function load(k, d){ try { const v = localStorage.getItem(LS + k); const p = v ? JSON.parse(v) : null; return p ?? d; } catch (e) { return d; } }
+function save(k, v){ try { localStorage.setItem(LS + k, JSON.stringify(v)); } catch (e) {} syncOut(k, v); }
+const DEFAULTS = {voksne:2, born:2, dage:7, start:'idag', veg:1, maxTid:60, kunBorn:false, undgaa:'', samle:'normal', rester:1, butikker:['71c90','11deC','9ba51','88ddE','bdf5A','c1edq']};
+let settings = Object.assign({}, DEFAULTS, load('settings', {}));
+let plan = load('plan', null);          // {start:'YYYY-MM-DD', days:[{id, locked}]}
+let checked = load('checked', {});
+let favs = load('favs', []);
+let blocked = load('blocked', []);      // retter familien har fravalgt
+let offers = [];                         // forenklede tilbud
+let offersTs = 0;
+let matchMap = {};                       // ingrediens -> sorterede tilbud
+let infoCache = {};
+
+/* ---------- Hjælpere ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kr = n => (Math.round(n * 100) / 100).toLocaleString('da-DK', {minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2}) + ' kr';
+function iso(d){ const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000); return z.toISOString().slice(0, 10); }
+function parseISO(s){ const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+function addDays(d, n){ const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+function startDate(){
+  const t = new Date(); t.setHours(0, 0, 0, 0);
+  if (settings.start === 'mandag') { const dow = (t.getDay() + 6) % 7; return addDays(t, 7 - dow); }
+  return t;
+}
+function planWindow(){
+  const s = plan ? parseISO(plan.start) : startDate();
+  const n = plan ? plan.days.length : settings.dage;
+  return [s, addDays(s, n)];
+}
+const fmtDay = d => d.toLocaleDateString('da-DK', {weekday:'long', day:'numeric', month:'short'});
+const fmtShort = d => d.toLocaleDateString('da-DK', {weekday:'short', day:'numeric', month:'short'});
+function factor(){ return (Number(settings.voksne) + Number(settings.born) * 0.6) / 4; }
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => { t.hidden = true; }, 2200); }
+function dealerName(id){ const d = DEALERS.find(x => x.id === id); return d ? d.n : id; }
+
+/* ---------- Tilbud ---------- */
+function simplify(o){
+  const q = o.quantity || {}, unit = q.unit || {}, size = q.size || {};
+  let qt = '';
+  if (size.from) {
+    const sym = unit.symbol === 'pcs' ? 'stk' : (unit.symbol || '');
+    const nf = x => Number(x).toLocaleString('da-DK');
+    qt = (size.to && size.to !== size.from ? `${nf(size.from)}-${nf(size.to)}` : nf(size.from)) + ' ' + sym;
+  }
+  let up = null;
+  const si = unit.si;
+  if (si && size.from && o.pricing.price) {
+    if (si.symbol === 'kg' || si.symbol === 'l') up = {v: o.pricing.price / (size.from * si.factor), u: si.symbol};
+    else if (unit.symbol === 'pcs') up = {v: o.pricing.price / size.from, u: 'stk'};
+  }
+  let b = null;
+  if (si && size.from && si.symbol === 'kg') b = {u: 'g', n: size.from * si.factor * 1000};
+  else if (si && size.from && si.symbol === 'l') b = {u: 'dl', n: size.from * si.factor * 10};
+  else if (unit.symbol === 'pcs' && size.from) b = {u: 'stk', n: size.from};
+  return {id:o.id, h:o.heading || '', p:o.pricing.price, pp:o.pricing.pre_price, dl:o.dealer_id, f:o.run_from, t:o.run_till, q:qt.trim(), up, b, img:o.images && o.images.thumb};
+}
+// API'et giver højst 1.000 tilbud pr. forespørgsel, så vi henter pr. tilbudsavis
+const NONFOOD = /legetøj|skønhed|flasker|spiritus|vin(?:$|[^a-zæøå])|nonfood|tøj|bolig|elektronik|julegave|gaver/i;
+async function getJSON(url){
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+async function fetchCatalog(c){
+  const out = [];
+  for (let off = 0; off < 1000 && off < (c.offer_count || 1000); off += 100) {
+    const a = await getJSON(`${API}?catalog_ids=${c.id}&limit=100&offset=${off}`);
+    if (!Array.isArray(a)) break;
+    out.push(...a.map(simplify));
+    if (a.length < 100) break;
+  }
+  return out;
+}
+async function fetchDealer(id){
+  const cats = await getJSON(`https://squid-api.tjek.com/v2/catalogs?dealer_ids=${id}&limit=100`);
+  const now = Date.now();
+  const use = (Array.isArray(cats) ? cats : []).filter(c => new Date(c.run_till) > now && c.offer_count !== 0 && !NONFOOD.test(c.label || ''));
+  const parts = await Promise.all(use.map(fetchCatalog));
+  const seen = new Set();
+  return parts.flat().filter(o => !seen.has(o.id) && seen.add(o.id));
+}
+async function loadOffers(force){
+  const ids = settings.butikker.slice().sort().join(',');
+  const cached = load('offers3', null);
+  if (!force && cached && cached.ids === ids && Date.now() - cached.ts < 6 * 3600e3) {
+    offers = cached.data; offersTs = cached.ts; return;
+  }
+  setStatus('Henter tilbud fra ' + settings.butikker.map(dealerName).join(', ') + '…');
+  const res = await Promise.allSettled(settings.butikker.map(fetchDealer));
+  const data = []; const failed = [];
+  res.forEach((r, i) => r.status === 'fulfilled' ? data.push(...r.value) : failed.push(dealerName(settings.butikker[i])));
+  if (!data.length && cached) { offers = cached.data; offersTs = cached.ts; throw new Error('offline'); }
+  offers = data; offersTs = Date.now();
+  if (failed.length < settings.butikker.length) save('offers3', {ids, ts: offersTs, data});
+  if (failed.length) throw new Error('Kunne ikke hente: ' + failed.join(', '));
+}
+function activeOffers(){
+  const [s, e] = planWindow();
+  return offers.filter(o => new Date(o.f) < e && new Date(o.t) > s && settings.butikker.includes(o.dl));
+}
+function buildMatches(){
+  matchMap = {}; infoCache = {};
+  const act = activeOffers().filter(o => !GLOBAL_EXC.test(o.h));
+  for (const k of Object.keys(INGR)) {
+    const {inc, exc} = RX[k];
+    const m = act.filter(o => inc.test(o.h) && !(exc && exc.test(o.h)));
+    m.sort((a, b) => (a.up && b.up && a.up.u === b.up.u) ? a.up.v - b.up.v : a.p - b.p);
+    if (m.length) matchMap[k] = m;
+  }
+}
+function info(r){
+  if (infoCache[r.id]) return infoCache[r.id];
+  let s = 0, n = 0; const hits = [];
+  r.ing.forEach(([k], i) => {
+    const g = INGR[k]; if (!g) return; n++;
+    const m = matchMap[k];
+    if (m) { s += i === 0 ? 8 : (W[g[1]] || 1); hits.push({k, o: m[0]}); }
+  });
+  return (infoCache[r.id] = {s, n, hits});
+}
+// Bedste tilbud der gælder på selve dagen, ellers bedste i perioden
+function bestOn(k, day){
+  if (k in assign) return assign[k];
+  const m = matchMap[k]; if (!m) return null;
+  const end = addDays(day, 1);
+  return m.find(o => new Date(o.f) < end && new Date(o.t) > day) || m[0];
+}
+
+/* ---------- Madplan ---------- */
+function candidates(){
+  const avoid = String(settings.undgaa).split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
+  return RECIPES.filter(r => !blocked.includes(r.id) && r.tid <= Number(settings.maxTid) && (!settings.kunBorn || r.b) &&
+    !avoid.some(a => r.t.toLowerCase().includes(a) || (a === 'fisk' && r.p === 'fisk') ||
+      r.ing.some(([k]) => INGR[k] && INGR[k][0].toLowerCase().includes(a))));
+}
+function ranked(){
+  return candidates().map(r => ({r, s: info(r).s + (favs.includes(r.id) ? 4 : 0) + homeHits(r).reduce((t, k) => t + (r.ing[0][0] === k ? 12 : 4), 0) + Math.random() * 3}))
+    .sort((a, b) => b.s - a.s).map(x => x.r);
+}
+function vegSlots(n, k){
+  const s = new Set();
+  for (let i = 0; i < k && i < n; i++) s.add(Math.min(n - 1, Math.floor((i + 0.5) * n / k)));
+  return s;
+}
+function choose(list, days, i, wantVeg, used){
+  const prev = i > 0 && days[i - 1] ? R[days[i - 1].id].p : null;
+  const next = days[i + 1] ? R[days[i + 1].id].p : null;
+  const count = {};
+  days.forEach((d, j) => { if (d && j !== i) count[R[d.id].p] = (count[R[d.id].p] || 0) + 1; });
+  const ok = [
+    r => (r.p === 'veg') === wantVeg && r.p !== prev && r.p !== next && (r.p === 'veg' || (count[r.p] || 0) < 2),
+    r => (r.p === 'veg') === wantVeg && r.p !== prev && r.p !== next,
+    r => (r.p === 'veg') === wantVeg,
+    () => true
+  ];
+  for (const f of ok) { const hit = list.find(r => !used.has(r.id) && f(r)); if (hit) return hit; }
+  return list[0] || RECIPES[0];
+}
+/* ---------- Rester ---------- */
+// Retter der giver gode rester (laves dobbelt, spises igen dagen efter)
+const REST_OK = new Set(['bolognese','lasagne','chili','shepherds','bolleikarry','karry-gris','morbradgryde','koedboller-tomat','frikadeller',
+  'medister','karrykylling','helkylling','flaeskesteg','laar-tomat','laar-kokos','dal','sin-carne','veg-lasagne','kikaertegryde','porresuppe','pizza','taerte-skinke','broccolitaerte']);
+const givesRest = r => !!(r && (r.rest || REST_OK.has(r.id)));
+// Friske råvarer der sjældent bruges helt op i én ret
+const PERISH = new Set(['floede','creme_fraiche','spinat','porre','peberfrugt','squash','champignon','salat','persille','citron','broccoli','blomkaal',
+  'agurk','tomater','cherrytomater','maelk','feta','mozzarella','revet_ost','skiveost','halloumi','tortilla','rugbroed','hvidkaal','parmesan']);
+const perishOf = r => r.ing.map(([k]) => k).filter(k => PERISH.has(k));
+function sharedEarlier(days, i){
+  const earlier = new Map();
+  days.forEach((d, j) => { if (j < i && d && !d.rest) perishOf(R[d.id]).forEach(k => { if (!earlier.has(k)) earlier.set(k, j); }); });
+  return earlier;
+}
+function rankedScored(){
+  return candidates().map(r => ({r, s: info(r).s + (favs.includes(r.id) ? 4 : 0) + homeHits(r).reduce((t, k) => t + (r.ing[0][0] === k ? 12 : 4), 0) + Math.random() * 3}));
+}
+function addRestDays(days, want){
+  let made = days.filter(d => d && d.rest).length;
+  for (let i = 0; i < days.length - 1 && made < want; i++) {
+    const d = days[i], nx = days[i + 1];
+    if (!d || d.rest || !nx || nx.locked || nx.rest || (i > 0 && days[i - 1] && days[i - 1].rest)) continue;
+    if (!givesRest(R[d.id])) continue;
+    days[i + 1] = {id: d.id, rest: true, locked: false};
+    made++; i++;
+  }
+}
+function generate(){
+  const n = Number(settings.dage), start = iso(startDate());
+  const prev = plan;
+  plan = {start, days: Array.from({length: n}, () => ({id: RECIPES[0].id, locked: false}))};
+  buildMatches();
+  const sameStart = prev && prev.start === start;
+  const days = Array.from({length: n}, (_, i) => sameStart && prev.days[i] && prev.days[i].locked ? prev.days[i] : null);
+  const used = new Set(days.filter(Boolean).map(d => d.id));
+  const scored = rankedScored();
+  const lockedVeg = days.filter(d => d && R[d.id].p === 'veg').length;
+  const slots = vegSlots(n, Math.max(0, Number(settings.veg) - lockedVeg));
+  for (let i = 0; i < n; i++) {
+    if (days[i]) continue;
+    // Retter der bruger resten af en frisk råvare fra tidligere på ugen får et puf
+    const earlier = sharedEarlier(days, i);
+    const list = scored.map(x => ({r: x.r, s: x.s + perishOf(x.r).filter(k => earlier.has(k)).length * 2.5}))
+      .sort((a, b) => b.s - a.s).map(x => x.r);
+    const r = choose(list, days, i, slots.has(i), used);
+    days[i] = {id: r.id, locked: false};
+    used.add(r.id);
+  }
+  addRestDays(days, Number(settings.rester || 0));
+  plan = {start: iso(startDate()), days};
+  checked = {};
+  save('plan', plan); save('checked', checked);
+  renderAll();
+}
+function swap(i){
+  const cur = R[plan.days[i].id];
+  const used = new Set(plan.days.map(d => d.id));
+  const skip = (swap.skip[i] ||= new Set()); skip.add(cur.id);
+  let list = ranked().filter(r => !skip.has(r.id));
+  if (!list.length) { skip.clear(); skip.add(cur.id); list = ranked().filter(r => r.id !== cur.id); }
+  const r = choose(list, plan.days, i, cur.p === 'veg', used);
+  plan.days[i] = {id: r.id, locked: false};
+  fixRestAfter(i, cur.id);
+  save('plan', plan); renderAll();
+  document.querySelector(`[data-day="${i}"] .title`)?.focus();
+}
+swap.skip = {};
+// Er dagen efter rester af den gamle ret, følger den med (eller bliver en ny ret, hvis den nye ikke giver rester)
+function fixRestAfter(i, oldId){
+  const nx = plan.days[i + 1];
+  if (!nx || !nx.rest || nx.id !== oldId) return;
+  const now = R[plan.days[i].id];
+  if (givesRest(now)) { plan.days[i + 1] = {id: now.id, rest: true, locked: nx.locked}; return; }
+  const used = new Set(plan.days.map(d => d.id));
+  const r = choose(ranked(), plan.days.map((d, j) => j === i + 1 ? null : d), i + 1, false, used);
+  plan.days[i + 1] = {id: r.id, locked: false};
+}
+function setDay(i, id){ const old = plan.days[i].id; plan.days[i] = {id, locked: true}; fixRestAfter(i, old); save('plan', plan); renderAll(); }
+function block(id){
+  if (!blocked.includes(id)) blocked.push(id);
+  save('blocked', blocked); infoCache = {};
+  const list = ranked();
+  const used = new Set(plan.days.map(d => d.id));
+  plan.days.forEach((d, i) => {
+    if (d.id !== id) return;
+    const r = choose(list, plan.days, i, R[id].p === 'veg', used);
+    plan.days[i] = {id: r.id, locked: false}; used.add(r.id);
+  });
+  save('plan', plan); renderAll(); renderBlocked();
+}
+function unblock(id){ blocked = blocked.filter(x => x !== id); save('blocked', blocked); renderRecipes(); renderBlocked(); }
+function renderBlocked(){
+  $('#blocked').innerHTML = blocked.length
+    ? blocked.filter(id => R[id]).map(id => `<li class="spread" style="align-items:center"><span>${esc(R[id].t)}</span><button class="btn btn-sm" data-unblock="${id}">Tag med igen</button></li>`).join('')
+    : '<li class="muted small">Ingen fravalgte retter. Fravælg en ret via "Byt ret" eller i opskriften.</li>';
+}
+/* Vælg selv en anden ret til en dag */
+function openSwap(i){
+  const cur = R[plan.days[i].id];
+  const [s] = planWindow();
+  $('#dlg-body').innerHTML = `
+    <div class="spread"><h2 id="dlg-title" style="margin:0">Byt ${esc(cur.t.toLowerCase())}</h2><button class="btn btn-sm btn-ghost" data-close>Luk</button></div>
+    <p class="small muted">${esc(fmtDay(addDays(s, i)))}</p>
+    <div class="row" style="margin:12px 0">
+      <button class="btn btn-primary" data-swaprandom="${i}">Foreslå en anden</button>
+      <button class="btn btn-ghost" data-block="${cur.id}">Fravælg retten for altid</button>
+    </div>
+    <label class="small muted" for="swap-q">Eller vælg selv en ret</label>
+    <input type="search" class="input w-full mt-1" id="swap-q" placeholder="Søg, fx kylling eller pasta" autocomplete="off" data-swapday="${i}">
+    <ul class="rows" id="swap-list" style="margin-top:8px"></ul>`;
+  renderSwapList(i);
+  const dlg = $('#dlg');
+  if (!dlg.open) dlg.showModal();
+  $('#swap-q').focus();
+}
+/* ---------- Tilføj ret: skriv en råvare eller ret, få forslag ---------- */
+const PROT_WORDS = {kylling:/kylling/, okse:/okse|bøf/, gris:/gris|svin|flæsk|pølse|bacon|skinke/, fisk:/fisk|laks|torsk|tun|rejer/, veg:/vegetar|vegansk|kødfri/};
+function suggest(q){
+  q = q.trim().toLowerCase();
+  if (q.length < 2) return [];
+  const key = findIngr(q);
+  return RECIPES.filter(r => !blocked.includes(r.id)).map(r => {
+    let s = 0;
+    if (r.t.toLowerCase().includes(q)) s += 10;
+    if (key && r.ing.some(([k]) => k === key)) s += 8;
+    if (r.ing.some(([k]) => INGR[k] && INGR[k][0].toLowerCase().includes(q))) s += 5;
+    for (const [p, rx] of Object.entries(PROT_WORDS)) if (rx.test(q) && r.p === p) s += 2;
+    return {r, s: s ? s + info(r).s * 0.3 : 0};
+  }).filter(x => x.s > 0).sort((a, b) => b.s - a.s).map(x => x.r).slice(0, 12);
+}
+function openAddDish(){
+  const [s] = planWindow();
+  const free = plan.days.findIndex(d => !d.locked);
+  const dayOpts = plan.days.map((d, i) => `<option value="${i}"${i === Math.max(0, free) ? ' selected' : ''}>${esc(fmtDay(addDays(s, i)))}</option>`).join('');
+  $('#dlg-body').innerHTML = `
+    <div class="spread"><h2 id="dlg-title">Tilføj en ret</h2><button class="btn btn-sm btn-ghost" data-close>Luk</button></div>
+    <p class="meta">Skriv en råvare eller en ret, fx kyllingelår, laks eller lasagne. Appen foreslår opskrifter, og de bedste tilbud står øverst.</p>
+    <div class="row" style="margin-top:12px">
+      <input type="search" class="input" style="flex:1;min-width:180px" id="add-q" placeholder="Hvad har I lyst til?" autocomplete="off" aria-label="Råvare eller ret">
+      <select class="select w-auto" id="add-day" aria-label="Dag">${dayOpts}</select>
+    </div>
+    <div id="add-results" aria-live="polite"></div>
+    <div id="add-web"></div>`;
+  const dlg = $('#dlg');
+  if (!dlg.open) dlg.showModal();
+  $('#add-q').addEventListener('input', () => { renderAddResults(); blogSearchAdd($('#add-q').value); });
+  renderAddResults();
+  $('#add-q').focus();
+}
+function renderAddResults(){
+  const raw = $('#add-q').value.trim();
+  const out = $('#add-results');
+  if (raw.length < 2) { out.innerHTML = ''; return; }
+  const key = findIngr(raw);
+  const deal = key && matchMap[key] ? matchMap[key][0] : null;
+  const list = suggest(raw);
+  const name = raw[0].toUpperCase() + raw.slice(1);
+  const enc = encodeURIComponent(raw);
+  out.innerHTML = `
+    ${deal ? `<ul class="deals">${dealRow(INGR[key][0] + ' er på tilbud', deal)}</ul>` : ''}
+    <h3 style="margin-top:16px">${list.length ? `${list.length} forslag fra kataloget` : 'Ingen opskrifter i kataloget matcher'}</h3>
+    <ul class="rows">${list.map(r => { const inf = info(r); return `<li class="spread" style="align-items:center">
+      <button class="recipe-row" data-addpick="${r.id}"><span><span class="name">${esc(r.t)}</span><br><span class="meta">${r.tid} min · ${PROT[r.p]}${r.b ? ' · børnevenlig' : ''} · <span class="on-offer">${inf.hits.length} af ${inf.n} på tilbud</span></span></span></button>
+      <button class="btn btn-sm btn-link" data-addview="${r.id}">Se</button></li>`; }).join('')}</ul>
+    <div class="row" style="margin-top:12px">
+      <button class="btn btn-sm" data-newown="${esc(raw)}">Lav jeres egen ret med ${esc(raw.toLowerCase())}</button>
+    </div>
+    <p class="meta" style="margin-top:12px">Flere idéer: <a class="link" href="https://www.valdemarsro.dk/?s=${enc}" target="_blank" rel="noopener">Valdemarsro</a> · <a class="link" href="https://www.arla.dk/opskrifter/?search=${enc}" target="_blank" rel="noopener">Arla</a>. Find en opskrift, I kan lide, og tilføj den som egen ret.</p>`;
+  void name;
+}
+function startOwnFrom(raw){
+  const day = Number($('#add-day')?.value || 0);
+  openEditor();
+  openEditor.day = day;
+  const f = $('#own-form');
+  const key = findIngr(raw);
+  f.elements.t.value = raw[0].toUpperCase() + raw.slice(1);
+  if (key) {
+    const p = Object.entries(PROT_WORDS).find(([, rx]) => rx.test(raw.toLowerCase()));
+    if (p) f.elements.p.value = p[0];
+    f.elements.ing.value = (['kod', 'fisk'].includes(INGR[key][1]) ? '600 g ' : '1 stk ') + INGR[key][0] + '\n';
+    f.elements.ing.dispatchEvent(new Event('input'));
+  } else {
+    f.elements.ing.value = raw.toLowerCase() + '\n';
+    f.elements.ing.dispatchEvent(new Event('input'));
+  }
+  f.elements.t.focus(); f.elements.t.select();
+}
+
+/* ---------- Opskrifter fra danske madblogs (WordPress-søgning, kun titel, billede og link) ---------- */
+const BLOGS = [
+  {n: 'Madens Verden', h: 'https://www.madensverden.dk'},
+  {n: 'Mummum', h: 'https://www.mummum.dk'},
+  {n: 'Madbanditten', h: 'https://www.madbanditten.dk'},
+  {n: 'Louises Madblog', h: 'https://www.louisesmadblog.dk'}
+];
+const webCache = new Map();
+function decodeHtml(s){ const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
+async function searchBlogs(q){
+  const key = q.toLowerCase().trim();
+  if (webCache.has(key)) return webCache.get(key);
+  const tokens = key.split(/\s+/).filter(w => w.length >= 3).map(w => w.slice(0, Math.max(4, w.length - 2)));
+  const one = async b => {
+    const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 8000);
+    try {
+      const r = await fetch(`${b.h}/wp-json/wp/v2/posts?search=${encodeURIComponent(key)}&per_page=10&orderby=relevance&_embed=wp:featuredmedia&_fields=title,link,_links,_embedded`, {signal: ctl.signal});
+      if (!r.ok) return [];
+      const a = await r.json();
+      return (Array.isArray(a) ? a : []).map(p => {
+        const m = p._embedded && p._embedded['wp:featuredmedia'] && p._embedded['wp:featuredmedia'][0];
+        const sz = (m && m.media_details && m.media_details.sizes) || {};
+        return {t: decodeHtml(p.title.rendered), url: p.link, img: (sz.thumbnail || sz.medium || {}).source_url || '', site: b.n};
+      }).filter(x => /^https:\/\//.test(x.url) && !/madplan|uge \d|konkurrence|kogetid|sådan /i.test(x.t) &&
+        (!tokens.length || tokens.some(tk => x.t.toLowerCase().includes(tk))));
+    } catch (e) { return []; } finally { clearTimeout(tm); }
+  };
+  const lists = await Promise.all(BLOGS.map(one));
+  const out = [];
+  for (let i = 0; i < 10; i++) lists.forEach(l => { if (l[i]) out.push(l[i]); });
+  webCache.set(key, out);
+  return out;
+}
+async function renderBlogResults(el, q){
+  if (!el) return;
+  q = q.trim();
+  const seq = String(Date.now() + Math.random()); el.dataset.seq = seq;
+  if (q.length < 3) { el.innerHTML = ''; return; }
+  el.innerHTML = '<h3 style="margin-top:20px">Fra danske madblogs</h3><p class="meta"><span class="loading loading-dots loading-sm"></span> Søger hos Madens Verden, Mummum, Madbanditten og Louises Madblog…</p>';
+  const list = await searchBlogs(q);
+  if (el.dataset.seq !== seq) return;
+  el.innerHTML = '<h3 style="margin-top:20px">Fra danske madblogs</h3>' + (list.length
+    ? `<ul class="rows">${list.slice(0, 12).map(x => `<li class="offer">${x.img ? `<img src="${esc(x.img)}" alt="" loading="lazy">` : ''}
+        <div style="flex:1;min-width:0"><div class="name">${esc(x.t)}</div><div class="meta">${esc(x.site)}</div>
+        <div class="row" style="margin-top:6px"><a class="btn btn-sm" href="${esc(x.url)}" target="_blank" rel="noopener">Åbn opskriften</a>
+        <button class="btn btn-sm btn-ghost" data-blogsave="${esc(x.url)}" data-blogtitle="${esc(x.t)}">Gem som egen ret</button></div></div></li>`).join('')}</ul>`
+    : '<p class="empty">Ingen opskrifter fundet på madblogs.</p>')
+    + '<p class="meta" style="margin-top:8px">Opskrifterne tilhører bloggerne og åbnes på deres sider. Gem en som egen ret, og skriv ingredienserne ind, så de kommer på indkøbslisten.</p>';
+}
+function debounce(fn, ms){ let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+const blogSearchAdd = debounce(q => renderBlogResults($('#add-web'), q), 450);
+const blogSearchRecipes = debounce(q => renderBlogResults($('#recipe-web'), q), 450);
+function saveFromBlog(title, url){
+  const day = Number(($('#add-day') || {}).value || 0);
+  openEditor();
+  openEditor.day = day;
+  const f = $('#own-form');
+  f.elements.t.value = title;
+  f.elements.src.value = url;
+  f.elements.ing.focus();
+}
+
+/* ---------- Det har vi hjemme ---------- */
+let home = load('home', []);            // [{key, name}]
+const homeKeys = () => new Set(home.map(h => h.key));
+function homeHits(r){ const hk = homeKeys(); return r.ing.filter(([k]) => hk.has(k)).map(([k]) => k); }
+function addHome(text){
+  const added = [];
+  text.split(/,|\n| og /).map(x => x.trim()).filter(Boolean).forEach(raw => {
+    const name = raw.replace(/^[\d.,½¼¾]+\s*(?:g|kg|stk|dl|l|pk|dåser?|glas|bdt)?\.?\s+/i, '').trim();
+    if (!name) return;
+    const key = findIngr(name) || 'x:' + slug(name);
+    if (key.startsWith('x:')) registerIngr(key, name);
+    if (!home.some(h => h.key === key)) { home.push({key, name: key.startsWith('x:') ? name : INGR[key][0]}); added.push(name); }
+  });
+  save('home', home); infoCache = {};
+  return added;
+}
+function openHome(){
+  const [s] = planWindow();
+  const free = plan.days.findIndex(d => !d.locked);
+  const dayOpts = plan.days.map((d, i) => `<option value="${i}"${i === Math.max(0, free) ? ' selected' : ''}>${esc(fmtDay(addDays(s, i)))}</option>`).join('');
+  $('#dlg-body').innerHTML = `
+    <div class="spread"><h2 id="dlg-title">Det har vi hjemme</h2><button class="btn btn-sm btn-ghost" data-close>Luk</button></div>
+    <p class="meta">Skriv hvad I har i køleskabet og skabene, fx "kyllingelår, kartofler, fløde". Madplanen bruger det først, og det kommer ikke på indkøbslisten.</p>
+    <form class="row" id="home-form" style="margin-top:12px">
+      <input type="text" class="input" style="flex:1;min-width:180px" id="home-q" placeholder="Hvad har I?" autocomplete="off" aria-label="Varer I har hjemme">
+      <button class="btn btn-primary" type="submit">Tilføj</button>
+    </form>
+    <div id="home-body"></div>`;
+  $('#home-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const added = addHome($('#home-q').value);
+    $('#home-q').value = '';
+    renderHome(); renderAll();
+    if (added.length) toast(`${added.length} ${added.length === 1 ? 'vare' : 'varer'} tilføjet`);
+    $('#home-q').focus();
+  });
+  openHome.dayOpts = dayOpts;
+  renderHome();
+  const dlg = $('#dlg');
+  if (!dlg.open) dlg.showModal();
+  $('#home-q').focus();
+}
+function renderHome(){
+  const body = $('#home-body'); if (!body) return;
+  if (!home.length) { body.innerHTML = '<p class="empty">Ingen varer endnu.</p>'; return; }
+  const hk = homeKeys();
+  // Hovedråvaren (første ingrediens) vejer tre gange så meget som resten
+  const weight = (r, have) => have.reduce((t, k) => t + (r.ing[0][0] === k ? 3 : 1), 0);
+  const ideas = RECIPES.filter(r => !blocked.includes(r.id)).map(r => { const have = homeHits(r); return {r, have, w: weight(r, have)}; })
+    .filter(x => x.have.length)
+    .sort((a, b) => b.w - a.w || (a.r.ing.length - a.have.length) - (b.r.ing.length - b.have.length) || info(b.r).s - info(a.r).s)
+    .slice(0, 10);
+  body.innerHTML = `
+    <ul class="rows" style="margin-top:8px">${home.map(h => `<li class="spread" style="align-items:center;padding:6px 0"><span>${esc(h.name)}</span><button class="btn btn-sm btn-ghost" data-unhome="${esc(h.key)}">Fjern</button></li>`).join('')}</ul>
+    <button class="btn btn-sm btn-ghost" data-clearhome>Ryd listen</button>
+    <div class="spread" style="align-items:center;margin-top:16px"><h3>Det kan I lave</h3><select class="select select-sm w-auto" id="home-day" aria-label="Dag">${openHome.dayOpts}</select></div>
+    ${ideas.length ? `<ul class="rows">${ideas.map(({r, have}) => {
+      const missing = r.ing.filter(([k]) => !hk.has(k)).map(([k]) => INGR[k][0]);
+      return `<li class="spread" style="align-items:center">
+        <button class="recipe-row" data-homepick="${r.id}"><span><span class="name">${esc(r.t)}</span><br>
+        <span class="meta"><span class="on-offer">Har ${have.length} af ${r.ing.length}</span>${missing.length ? ' · mangler ' + esc(missing.join(', ')) : ' · I har det hele'}</span></span></button>
+        <button class="btn btn-sm btn-link" data-addview="${r.id}">Se</button></li>`; }).join('')}</ul>`
+    : '<p class="empty">Ingen opskrifter bruger de varer endnu. Prøv "Tilføj ret" og lav jeres egen.</p>'}`;
+}
+
+/* ---------- Egne retter ---------- */
+const UNITS = {g:['g',1], gram:['g',1], kg:['g',1000], dl:['dl',1], l:['dl',10], liter:['dl',10], ml:['dl',.01], cl:['dl',.1],
+  stk:['stk',1], 'dåse':['dåse',1], 'dåser':['dåse',1], fed:['fed',1], glas:['glas',1], pk:['pk',1], pakke:['pk',1], pakker:['pk',1],
+  pose:['pose',1], poser:['pose',1], bdt:['bdt',1], bundt:['bdt',1], skive:['skiver',1], skiver:['skiver',1],
+  spsk:['spsk',1], tsk:['tsk',1], tube:['tube',1], rulle:['stk',1], ruller:['stk',1], bakke:['bakke',1], bakker:['bakke',1]};
+const FRAC = {'½':.5, '¼':.25, '¾':.75};
+const PANTRY_W = 'salt|peber|olie|olivenolie|sukker|hvedemel|mel|vand|bouillon|bouillonterning|eddike|karry|paprika|oregano|timian|laurbærblade?|soja|muskatnød|kanel|spidskommen';
+const PANTRY = new RegExp(`^(?:${PANTRY_W})(?:\\s*(?:,|og)\\s*(?:${PANTRY_W}))*$`, 'i');
+function slug(s){ return s.toLowerCase().replace(/[^a-z0-9æøå]+/g, '-').replace(/^-|-$/g, ''); }
+function regEsc(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+function registerIngr(key, name){
+  if (INGR[key]) return;
+  INGR[key] = [name, 'andet', regEsc(name)];
+  RX[key] = {inc: new RegExp(regEsc(name), 'i'), exc: null};
+}
+function findIngr(name){
+  const n = name.toLowerCase().trim();
+  for (const [k, v] of Object.entries(INGR)) if (!k.startsWith('x:') && v[0].toLowerCase() === n) return k;
+  for (const [k, {inc, exc}] of Object.entries(RX)) if (!k.startsWith('x:') && inc.test(n) && !(exc && exc.test(n))) return k;
+  return null;
+}
+function parseLine(line){
+  const m = line.trim().match(/^([\d.,½¼¾\/]+)?\s*([a-zæøå]+\.?)?\s+(.+)$/i);
+  let amt = 1, unit = 'stk', name = line.trim();
+  if (m) {
+    const u = m[2] ? UNITS[m[2].toLowerCase().replace('.', '')] : null;
+    if (m[1] || u) {
+      if (m[1]) amt = FRAC[m[1]] ?? (m[1].includes('/') ? m[1].split('/').reduce((a, b) => Number(a) / Number(b)) : Number(m[1].replace(',', '.'))) ?? 1;
+      if (u) { unit = u[0]; amt *= u[1]; name = m[3]; }
+      else name = ((m[2] || '') + ' ' + m[3]).trim();
+    }
+  }
+  if (!amt || isNaN(amt)) amt = 1;
+  const key = findIngr(name) || 'x:' + slug(name);
+  return {amt, unit, name, key, known: !key.startsWith('x:')};
+}
+function loadCustom(){
+  for (const r of load('custom', [])) {
+    r.ing.forEach(([k, , , name]) => { if (k.startsWith('x:')) registerIngr(k, name); });
+    if (!R[r.id]) { RECIPES.push(r); R[r.id] = r; }
+  }
+}
+function saveCustom(){ save('custom', RECIPES.filter(r => r.own)); }
+function fmtNum(n){ return (Math.round(n * 100) / 100).toLocaleString('da-DK'); }
+function openEditor(id){
+  openEditor.day = 0;
+  const r = id ? R[id] : null;
+  const pers = r ? (r.pers || 4) : 4;
+  const lines = r ? r.ing.map(([k, a, u, name]) => `${fmtNum(a * pers / 4)} ${u} ${name || INGR[k][0]}`).join('\n') : '';
+  $('#dlg-body').innerHTML = `
+    <div class="spread"><h2 id="dlg-title" style="margin:0">${r ? 'Rediger ret' : 'Tilføj egen ret'}</h2><button class="btn btn-sm btn-ghost" type="button" data-close>Luk</button></div>
+    <form id="own-form" class="form" style="margin-top:16px" novalidate>
+      <label class="full">Navn<input class="input w-full" type="text" name="t" required value="${r ? esc(r.t) : ''}" placeholder="fx Flæskesteg med rødkål"></label>
+      <label class="full">Link til opskriften (valgfrit)<input class="input w-full" type="url" name="src" value="${r && r.src ? esc(r.src) : ''}" placeholder="https://"></label>
+      <label>Type<select class="select w-full" name="p">${Object.entries(PROT).map(([k, v]) => `<option value="${k}"${r && r.p === k ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
+      <label>Tid i minutter<input class="input w-full" type="number" name="tid" min="5" max="600" value="${r ? r.tid : 30}"></label>
+      <label>Opskriften er til<select class="select w-full" name="pers">${[1,2,3,4,5,6,8,10].map(n => `<option value="${n}"${n === pers ? ' selected' : ''}>${n} personer</option>`).join('')}</select></label>
+      <label class="inline"><input type="checkbox" class="checkbox checkbox-primary" name="b"${!r || r.b ? ' checked' : ''}> Børnevenlig</label>
+      <label class="inline"><input type="checkbox" class="checkbox checkbox-primary" name="rest"${r && r.rest ? ' checked' : ''}> Giver gode rester</label>
+      <label class="full">Ingredienser, én pr. linje<textarea class="textarea w-full" name="ing" rows="7" placeholder="1,5 kg flæskesteg&#10;1 kg kartofler&#10;1 glas rødkål">${esc(lines)}</textarea></label>
+      <div class="full small" id="own-preview" aria-live="polite"></div>
+      <label class="full">Har I i skabet (kommasepareret)<input class="input w-full" type="text" name="basis" value="${r ? esc(r.basis || '') : ''}" placeholder="salt, peber, olie"></label>
+      <label class="full">Fremgangsmåde, ét trin pr. linje<textarea class="textarea w-full" name="steps" rows="6">${r ? esc(r.steps.join('\n')) : ''}</textarea></label>
+      <p class="full small fetch-status err" id="own-err" hidden></p>
+      <div class="full row">
+        <button class="btn btn-primary" type="submit">Gem ret</button>
+        ${r ? `<button class="btn btn-ghost text-error" type="button" data-delete="${r.id}">Slet retten</button>` : ''}
+      </div>
+    </form>`;
+  const f = $('#own-form');
+  const preview = () => {
+    const items = f.elements.ing.value.split('\n').filter(x => x.trim()).map(parseLine);
+    $('#own-preview').innerHTML = items.length ? '<ul class="deals">' + items.map(it => {
+      const o = matchMap[it.key] && matchMap[it.key][0];
+      const label = it.known ? qtyName(it.key, it.amt, it.unit) : `${fmtAmt(it.amt, it.unit)} ${it.name}`;
+      if (o) return dealRow(label, o);
+      const pantry = !it.known && PANTRY.test(it.name.trim());
+      return `<li><span><span class="what">${esc(pantry ? it.name : label)}</span><span class="where">${pantry ? 'Kommer under "har I i skabet"' : it.known ? 'Kendt vare, ikke på tilbud lige nu' : 'Egen vare, kommer på indkøbslisten'}</span></span></li>`;
+    }).join('') + '</ul>' : '';
+  };
+  f.elements.ing.addEventListener('input', preview); preview();
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    const t = f.elements.t.value.trim();
+    const all = f.elements.ing.value.split('\n').filter(x => x.trim()).map(parseLine);
+    const pantry = all.filter(it => !it.known && PANTRY.test(it.name.trim()));
+    const items = all.filter(it => !pantry.includes(it));
+    if (pantry.length) {
+      const have = f.elements.basis.value.split(',').map(x => x.trim()).filter(Boolean);
+      pantry.forEach(it => it.name.split(/,| og /).map(x => x.trim()).filter(Boolean).forEach(x => have.includes(x) || have.push(x)));
+      f.elements.basis.value = have.join(', ');
+    }
+    const err = $('#own-err');
+    if (!t || !items.length) { err.hidden = false; err.textContent = !t ? 'Giv retten et navn.' : 'Skriv mindst én ingrediens.'; (t ? f.elements.ing : f.elements.t).focus(); return; }
+    const p = Number(f.elements.pers.value);
+    items.forEach(it => { if (!it.known) registerIngr(it.key, it.name); });
+    const rec = {id: r ? r.id : 'egen-' + Date.now().toString(36), own: true, t, p: f.elements.p.value,
+      tid: Math.max(5, Number(f.elements.tid.value) || 30), b: f.elements.b.checked ? 1 : 0, rest: f.elements.rest.checked ? 1 : 0, pers: p,
+      ing: items.map(it => [it.key, it.amt * 4 / p, it.unit, it.name]),
+      src: /^https:\/\//.test(f.elements.src.value.trim()) ? f.elements.src.value.trim() : '',
+      basis: f.elements.basis.value.trim(), steps: f.elements.steps.value.split('\n').map(x => x.trim()).filter(Boolean)};
+    if (r) Object.assign(r, rec); else { RECIPES.push(rec); R[rec.id] = rec; }
+    saveCustom(); renderAll();
+    toast(r ? 'Retten er opdateret' : 'Retten er gemt');
+    openRecipe(rec.id, openEditor.day || 0);
+  });
+  const dlg = $('#dlg');
+  if (!dlg.open) dlg.showModal();
+  f.elements.t.focus();
+}
+function deleteRecipe(id){
+  const r = R[id];
+  if (!confirm(`Slet ${r.t}? Det kan ikke fortrydes.`)) return;
+  RECIPES.splice(RECIPES.indexOf(r), 1); delete R[id];
+  favs = favs.filter(x => x !== id); save('favs', favs);
+  blocked = blocked.filter(x => x !== id); save('blocked', blocked);
+  saveCustom();
+  infoCache = {};
+  const list = ranked(); const used = new Set(plan.days.map(d => d.id));
+  plan.days.forEach((d, i) => { if (d.id === id) { const n = choose(list, plan.days, i, r.p === 'veg', used); plan.days[i] = {id: n.id, locked: false}; used.add(n.id); } });
+  save('plan', plan); renderAll(); renderBlocked();
+  $('#dlg').close(); toast('Retten er slettet');
+}
+function recipeRow(r, attrs){
+  const inf = info(r);
+  const tags = [r.tid + ' min', PROT[r.p]];
+  if (r.b) tags.push('børnevenlig');
+  if (favs.includes(r.id)) tags.push('favorit');
+  if (givesRest(r)) tags.push('giver rester');
+  if (r.own) tags.push('egen ret');
+  if (blocked.includes(r.id)) tags.push('fravalgt');
+  return `<li><button class="recipe-row" ${attrs}>
+    <span><span class="name">${esc(r.t)}</span><br><span class="meta">${esc(tags.join(' · '))}</span></span>
+    <span class="count">${inf.hits.length} af ${inf.n}<br>på tilbud</span></button></li>`;
+}
+function renderSwapList(i){
+  const q = ($('#swap-q').value || '').trim().toLowerCase();
+  const inPlan = new Set(plan.days.map(d => d.id));
+  const list = RECIPES.filter(r => !blocked.includes(r.id) && !inPlan.has(r.id) &&
+      (!q || r.t.toLowerCase().includes(q) || PROT[r.p].toLowerCase().includes(q) || r.ing.some(([k]) => INGR[k][0].includes(q))))
+    .sort((a, b) => info(b).s - info(a).s);
+  $('#swap-list').innerHTML = list.map(r => recipeRow(r, `data-pick="${r.id}" data-pickday="${i}"`)).join('')
+    || '<li class="muted">Ingen retter matcher.</li>';
+}
+
+
+/* ---------- Saml indkøbet i færrest mulige butikker ---------- */
+// [procent, kroner]: en vare må flyttes til en butik, hvis den højst er så meget dyrere end det billigste tilbud
+// tredje tal: en hel butik springes over, hvis det I sparer dér samlet er under så mange kroner
+const TOL = {fra:[0, 0, 0], lidt:[.10, 3, 15], normal:[.20, 6, 30], meget:[.35, 12, 60]};
+let assign = {}, assignInfo = {stores: [], extra: 0, cheapestStores: 0};
+function computeAssignment(){
+  assign = {};
+  const needed = new Set();
+  const hk = homeKeys();
+  plan.days.forEach(d => R[d.id].ing.forEach(([k]) => { if (matchMap[k] && !hk.has(k)) needed.add(k); }));
+  const best = {}, perStore = {};
+  for (const k of needed) {
+    best[k] = matchMap[k][0]; perStore[k] = {};
+    for (const o of matchMap[k]) if (!perStore[k][o.dl]) perStore[k][o.dl] = o;
+  }
+  const [pct, krTol, trip] = TOL[settings.samle] || TOL.normal;
+  const ok = (o, ref) => {
+    const ratio = o.up && ref.up && o.up.u === ref.up.u ? o.up.v / ref.up.v : o.p / ref.p;
+    return ratio <= 1 + pct + 1e-9 || o.p - ref.p <= krTol;
+  };
+  const left = new Set(needed);
+  while (left.size) {
+    let store = null, cover = [], cost = Infinity;
+    for (const st of settings.butikker) {
+      const c = [...left].filter(k => perStore[k][st] && ok(perStore[k][st], best[k]));
+      const cst = c.reduce((t, k) => t + perStore[k][st].p, 0);
+      if (c.length > cover.length || (c.length && c.length === cover.length && cst < cost)) { store = st; cover = c; cost = cst; }
+    }
+    if (!cover.length) { left.forEach(k => { assign[k] = best[k]; }); break; }
+    cover.forEach(k => { assign[k] = perStore[k][store]; left.delete(k); });
+  }
+  // Spring små butikker over, når turen derhen sparer for lidt
+  const est = o => o.pp ? Math.max(0, o.pp - o.p) : o.p * 0.25;
+  let lost = 0, dropped = 0;
+  for (let guard = 0; trip && guard < 10; guard++) {
+    const by = {};
+    for (const [k, o] of Object.entries(assign)) if (o) (by[o.dl] ||= []).push(k);
+    const order = Object.keys(by).sort((a, b) => by[a].length - by[b].length);
+    if (order.length < 2) break;
+    const main = order[order.length - 1];
+    const costOf = st => by[st].reduce((t, k) => { const alt = perStore[k][main]; return t + (alt ? Math.max(0, alt.p - assign[k].p) : est(assign[k])); }, 0);
+    const [small, saving] = order.slice(0, -1).map(st => [st, costOf(st)]).sort((a, b) => a[1] - b[1])[0];
+    if (saving > trip) break;
+    by[small].forEach(k => { const alt = perStore[k][main]; if (alt) assign[k] = alt; else { assign[k] = null; dropped++; } });
+    lost += saving;
+  }
+  const count = {};
+  Object.values(assign).forEach(o => { if (o) count[o.dl] = (count[o.dl] || 0) + 1; });
+  assignInfo = {
+    stores: Object.entries(count).sort((a, b) => b[1] - a[1]),
+    dropped,
+    extra: Math.max(0, [...needed].reduce((t, k) => t + (assign[k] ? assign[k].p - best[k].p : 0), 0) + lost),
+    cheapestStores: new Set([...needed].map(k => best[k].dl)).size
+  };
+}
+function storeSummary(){
+  const st = assignInfo.stores;
+  if (!st.length) return '';
+  const names = st.map(([id, n]) => `${esc(dealerName(id))} (${n} ${n === 1 ? 'vare' : 'varer'})`).join(', ');
+  const saved = assignInfo.cheapestStores - st.length;
+  return `<div class="card card-border bg-base-100 mt-4"><div class="card-body p-4 gap-1">
+    <h3 class="card-title text-base">I skal i ${st.length} ${st.length === 1 ? 'butik' : 'butikker'}</h3>
+    <p class="meta">${names}. Køb de øvrige varer i ${esc(dealerName(st[0][0]))}.</p>
+    ${assignInfo.dropped ? `<p class="meta">${assignInfo.dropped} ${assignInfo.dropped === 1 ? 'vare' : 'varer'} på tilbud andre steder købes til normalpris, fordi turen ikke kan betale sig.</p>` : ''}
+    ${saved > 0 ? `<p class="meta">Det er ${saved} ${saved === 1 ? 'butik' : 'butikker'} færre end hvis I købte det billigste tilbud alle steder, og koster ca. ${kr(assignInfo.extra)} mere.</p>` : ''}
+  </div></div>`;
+}
+
+/* ---------- Visning ---------- */
+function setStatus(msg, err){ const s = $('#status'); s.textContent = msg; s.classList.toggle('err', !!err); }
+function when(o){
+  const t = new Date(o.t), f = new Date(o.f);
+  return f > new Date() ? `fra ${fmtShort(f)}` : `til ${fmtShort(t)}`;
+}
+function offerLine(o){
+  const pre = o.pp ? ` <span class="muted">(før ${kr(o.pp)})</span>` : '';
+  return `<span class="price">${kr(o.p)}</span>${pre} hos ${esc(dealerName(o.dl))}${o.q ? ', ' + esc(o.q) : ''} · ${when(o)}`;
+}
+// Én række: vare til venstre, pris til højre
+function dealRow(name, o){
+  return `<li><span><span class="what">${esc(name)}</span><span class="where">${esc(dealerName(o.dl))}${o.q ? ' · ' + esc(o.q) : ''} · ${esc(when(o))}</span></span>
+    <span class="amount"><span class="price">${kr(o.p)}</span>${o.pp ? `<span class="before">${kr(o.pp)}</span>` : ''}</span></li>`;
+}
+function isoWeek(d){
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day);
+  const y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+  return Math.ceil(((t - y) / 864e5 + 1) / 7);
+}
+function renderPlan(){
+  const [s, e] = planWindow();
+  const today = iso(new Date());
+  let deals = 0, items = 0;
+  const html = plan.days.map((d, i) => {
+    const r = R[d.id]; const inf = info(r);
+    const date = addDays(s, i);
+    const dow = date.toLocaleDateString('da-DK', {weekday: 'short'}).replace('.', '');
+    const mon = date.toLocaleDateString('da-DK', {month: 'short'}).replace('.', '');
+    const dateBlock = `<div class="day-date" aria-hidden="true"><span class="dow">${esc(dow)}</span><span class="dnum">${date.getDate()}</span><span class="mon">${esc(mon)}</span></div>`;
+    if (d.rest) {
+      const from = i > 0 ? fmtDay(addDays(s, i - 1)) : 'i går';
+      return `<article class="day card card-border bg-base-100${d.locked ? ' locked' : ''}${iso(date) === today ? ' today' : ''}" data-day="${i}" aria-label="${esc(fmtDay(date))}">
+      ${dateBlock}
+      <div class="day-body">
+        <button class="title" data-open="${r.id}" data-dayidx="${i}">Rester: ${esc(r.t.toLowerCase())}</button>
+        <div class="meta">Ingen madlavning. Lav dobbelt portion ${esc(from)}, og varm resten op.${d.locked ? ' · <span class="locked-note">låst</span>' : ''}</div>
+        <div class="row actions">
+          <button class="btn btn-sm" data-swap="${i}">Lav en ny ret i stedet</button>
+          <button class="btn btn-sm btn-ghost" data-lock="${i}" aria-pressed="${!!d.locked}">${d.locked ? 'Lås op' : 'Lås'}</button>
+        </div>
+      </div>
+    </article>`;
+    }
+    deals += inf.hits.length; items += inf.n;
+    const earlier = sharedEarlier(plan.days, i);
+    const reuse = perishOf(r).filter(k => earlier.has(k));
+    const nx = plan.days[i + 1];
+    const canRest = givesRest(r) && nx && !nx.rest && !nx.locked;
+    const restNext = nx && nx.rest && nx.id === d.id;
+    const hk = homeKeys();
+    const hits = inf.hits.filter(h => !hk.has(h.k)).map(h => [h, bestOn(h.k, date)]).filter(([, o]) => o).map(([h, o]) => dealRow(INGR[h.k][0], o)).join('');
+    return `<article class="day card card-border bg-base-100${d.locked ? ' locked' : ''}${iso(date) === today ? ' today' : ''}" data-day="${i}" aria-label="${esc(fmtDay(date))}">
+      ${dateBlock}
+      <div class="day-body">
+        <button class="title" data-open="${r.id}" data-dayidx="${i}">${esc(r.t)}</button>
+        <div class="meta">${r.tid} min · ${PROT[r.p]}${r.b ? ' · børnevenlig' : ''} · <span class="on-offer">${inf.hits.length} af ${inf.n} varer på tilbud</span>${d.locked ? ' · <span class="locked-note">låst</span>' : ''}${homeHits(r).length ? ` · bruger ${esc(homeHits(r).map(k => INGR[k][0]).join(', '))} hjemmefra` : ''}${restNext ? ' · <span class="locked-note">lav dobbelt portion</span>' : ''}</div>
+        ${reuse.length ? `<p class="meta" style="margin-top:2px">Bruger resten af ${esc(reuse.map(k => INGR[k][0]).join(', '))} fra ${esc(fmtShort(addDays(s, earlier.get(reuse[0]))))}</p>` : ''}
+        ${hits ? `<ul class="deals">${hits}</ul>` : '<p class="empty">Ingen af varerne er på tilbud i jeres butikker.</p>'}
+        <div class="row actions">
+          <button class="btn btn-sm" data-swap="${i}">Byt ret</button>
+          <button class="btn btn-sm btn-ghost" data-lock="${i}" aria-pressed="${d.locked}">${d.locked ? 'Lås op' : 'Lås'}</button>
+          ${canRest ? `<button class="btn btn-sm btn-ghost" data-rest="${i}">Rester i morgen</button>` : ''}
+          <button class="btn btn-sm btn-link" data-open="${r.id}" data-dayidx="${i}">Se opskrift</button>
+        </div>
+      </div>
+    </article>`;
+  }).join('');
+  $('#days').innerHTML = html;
+  const ppl = Number(settings.voksne) + Number(settings.born);
+  const last = addDays(e, -1);
+  $('#kicker').textContent = `Uge ${isoWeek(s)}${isoWeek(last) !== isoWeek(s) ? '–' + isoWeek(last) : ''} · ${s.getDate()}.–${last.toLocaleDateString('da-DK', {day: 'numeric', month: 'long'})}`;
+  $('#summary').innerHTML = `
+    <div class="stat"><div class="stat-value">${plan.days.length - plan.days.filter(d => d.rest).length}</div><div class="stat-desc">aftener${plan.days.some(d => d.rest) ? `, ${plan.days.filter(d => d.rest).length} med rester` : ''}</div></div>
+    <div class="stat"><div class="stat-value">${deals}<small> / ${items}</small></div><div class="stat-desc">varer på tilbud</div></div>
+    <div class="stat"><div class="stat-value">${ppl}</div><div class="stat-desc">${settings.voksne} voksne, ${settings.born} børn</div></div>`;
+}
+// "4 peberfrugter", "1 peberfrugt", "2 dåser hakkede tomater"
+const SING = {peberfrugt:'peberfrugt', gulerod:'gulerod', tomater:'tomat', porre:'porre', aebler:'æble', tortilla:'tortilla', burgerboller:'burgerbolle', cherrytomater:'bakke cherrytomater'};
+const PLUR = {citron:'citroner', agurk:'agurker', hel_kylling:'hele kyllinger', salat:'salathoveder', broccoli:'broccoli', blomkaal:'blomkål'};
+const UNIT_PLUR = {'dåse':'dåser', pose:'poser', bakke:'bakker', pk:'pk', glas:'glas', tube:'tuber'};
+function qtyName(k, a, u){
+  const name = INGR[k] ? INGR[k][0] : k;
+  if (u === 'stk') { const n = Math.max(1, Math.ceil(a - 0.2)); return `${n} ${n === 1 ? (SING[k] || name) : (PLUR[k] || name)}`; }
+  return `${fmtAmt(a, u)} ${u === 'skiver' ? name.replace(/ i skiver$/, '') : name}`;
+}
+// Typisk vægt pr. stk og pr. skive i gram
+const STK_G = {loeg:100, tomater:100, gulerod:80, aebler:150, peberfrugt:150, porre:250, agurk:350, citron:100, broccoli:400, blomkaal:600, squash:300, salat:300, hvidkaal:800};
+const SKIVE_G = {rugbroed:50, skiveost:20};
+// Hvor mange pakker af tilbuddet der skal købes, og hvad det koster i alt
+function buy(it){
+  const o = it.o; if (!o) return null;
+  let n = null;
+  // Omregn til tilbuddets enhed med typiske vægte, så fx "2 løg" kan sammenlignes med et net på 750 g
+  let need = it.a, nu = it.u;
+  if (o.b) {
+    if (nu === 'dl' && o.b.u === 'g') { need *= 100; nu = 'g'; }
+    else if (nu === 'g' && o.b.u === 'dl') { need /= 100; nu = 'dl'; }
+    else if (nu === 'stk' && o.b.u === 'g' && STK_G[it.k]) { need *= STK_G[it.k]; nu = 'g'; }
+    else if (nu === 'skiver' && o.b.u === 'g' && SKIVE_G[it.k]) { need *= SKIVE_G[it.k]; nu = 'g'; }
+  }
+  if (o.b && o.b.u === nu && o.b.n > 0) n = Math.ceil(need / o.b.n - 0.05);
+  else if (['dåse','glas','pk','pose','tube','bakke'].includes(it.u)) n = Math.ceil(it.a - 0.2);
+  if (n == null) return null;
+  n = Math.max(1, n);
+  return {n, total: n * o.p};
+}
+function fmtAmt(a, u){
+  if (u === 'g') return a >= 1000 ? (Math.round(a / 100) / 10).toLocaleString('da-DK') + ' kg' : Math.max(50, Math.round(a / 50) * 50) + ' g';
+  if (u === 'dl') { const v = Math.round(a * 2) / 2; return v >= 10 ? (v / 10).toLocaleString('da-DK') + ' l' : v.toLocaleString('da-DK') + ' dl'; }
+  const n = Math.max(1, Math.ceil(a - 0.2));
+  return n + ' ' + (n > 1 && UNIT_PLUR[u] ? UNIT_PLUR[u] : u);
+}
+function shoppingList(){
+  const f = factor(); const agg = {}; const basis = new Set();
+  plan.days.forEach(d => {
+    const r = R[d.id];
+    r.ing.forEach(([k, a, u]) => {
+      const key = k + '|' + u;
+      (agg[key] ||= {key, k, u, a: 0, for: new Set()});
+      agg[key].a += a * f; agg[key].for.add(r.t);
+    });
+    (r.basis || '').split(',').map(x => x.trim()).filter(Boolean).forEach(x => basis.add(x));
+  });
+  const groups = {};
+  Object.values(agg).forEach(it => {
+    const atHome = homeKeys().has(it.k);
+    const o = atHome ? null : it.k in assign ? assign[it.k] : (matchMap[it.k] && matchMap[it.k][0]);
+    it.o = o;
+    const g = atHome ? 'Har I hjemme' : o ? 'Hos ' + dealerName(o.dl) : 'Øvrige varer';
+    (groups[g] ||= []).push(it);
+  });
+  const order = Object.keys(groups).sort((a, b) => ((a === 'Har I hjemme') - (b === 'Har I hjemme')) || (b.startsWith('Hos') - a.startsWith('Hos')) || (groups[b].length - groups[a].length) || a.localeCompare(b, 'da'));
+  return {groups, order, basis: [...basis].sort((a, b) => a.localeCompare(b, 'da'))};
+}
+function renderShop(){
+  const {groups, order, basis} = shoppingList();
+  let html = storeSummary();
+  for (const g of order) {
+    const items = groups[g].sort((a, b) => INGR[a.k][0].localeCompare(INGR[b.k][0], 'da'));
+    const sum = items.reduce((t, it) => t + (it.o ? (buy(it) || {total: it.o.p}).total : 0), 0);
+    html += `<h2>${esc(g)}${sum ? ` <span class="small muted" style="font-family:inherit">ca. ${kr(sum)}</span>` : ''}</h2><div class="card card-border bg-base-100 px-4"><ul class="rows">` + items.map(it => {
+      const done = !!checked[it.key];
+      return `<li><label class="check${done ? ' done' : ''}"><input type="checkbox" class="checkbox checkbox-primary" data-check="${esc(it.key)}"${done ? ' checked' : ''}>
+        <span style="flex:1;min-width:0"><span class="spread"><span class="name">${esc(qtyName(it.k, it.a, it.u))}</span>${it.o ? (bx => `<span class="price">${bx ? kr(bx.total) : 'fra ' + kr(it.o.p)}</span>`)(buy(it)) : ''}</span>
+        ${it.o ? `<span class="meta" style="display:block">${(bx => bx && bx.n > 1 ? `${bx.n} × ${kr(it.o.p)} · ` : '')(buy(it))}${esc(it.o.h)}${it.o.q ? ' · ' + esc(it.o.q) : ''} · ${esc(when(it.o))}</span>` : ''}
+        <span class="meta" style="display:block;color:var(--text-3)">Til ${esc([...it.for].join(', '))}</span></span></label></li>`;
+    }).join('') + '</ul></div>';
+  }
+  html += `<h2>Tjek at I har</h2><p class="muted">${esc(basis.join(', '))}</p>`;
+  $('#shop').innerHTML = html;
+}
+function shopText(){
+  const {groups, order, basis} = shoppingList();
+  let t = 'Indkøbsliste\n';
+  for (const g of order.filter(g => g !== 'Har I hjemme')) {
+    t += `\n${g}\n` + groups[g].filter(it => !checked[it.key]).map(it => `- ${qtyName(it.k, it.a, it.u)}${it.o ? ` (${(bx => bx ? (bx.n > 1 ? bx.n + ' × ' + kr(it.o.p) + ' = ' : '') + kr(bx.total) : 'fra ' + kr(it.o.p))(buy(it))})` : ''}`).join('\n') + '\n';
+  }
+  return t + `\nTjek at I har: ${basis.join(', ')}\n`;
+}
+function renderOffers(){
+  const q = $('#offer-q').value.trim().toLowerCase();
+  const act = activeOffers();
+  let html = '';
+  const item = o => `<li class="offer">${o.img ? `<img src="${esc(o.img)}" alt="" loading="lazy">` : ''}<div style="flex:1;min-width:0"><div class="spread"><span class="name">${esc(o.h)}</span><span class="amount" style="text-align:right;white-space:nowrap"><span class="price">${kr(o.p)}</span>${o.pp ? `<br><span class="meta" style="text-decoration:line-through">${kr(o.pp)}</span>` : ''}</span></div><div class="meta">${esc(dealerName(o.dl))}${o.q ? ' · ' + esc(o.q) : ''} · ${esc(when(o))}</div></div></li>`;
+  if (q) {
+    const m = act.filter(o => o.h.toLowerCase().includes(q)).sort((a, b) => a.p - b.p).slice(0, 80);
+    html = `<p class="meta">${m.length} tilbud</p><div class="card card-border bg-base-100 px-4" style="margin-top:8px"><ul class="rows">${m.map(item).join('') || '<li class="muted">Ingen tilbud matcher.</li>'}</ul></div>`;
+  } else {
+    const keys = Object.keys(matchMap).sort((a, b) => (W[INGR[b][1]] || 1) - (W[INGR[a][1]] || 1) || INGR[a][0].localeCompare(INGR[b][0], 'da'));
+    html = `<p class="meta">${act.length} tilbud i perioden. Herunder de ${keys.length} råvarer fra opskrifterne, der er på tilbud.</p>`;
+    for (const k of keys) html += `<h2>${esc(INGR[k][0][0].toUpperCase() + INGR[k][0].slice(1))}</h2><div class="card card-border bg-base-100 px-4"><ul class="rows">${matchMap[k].slice(0, 4).map(item).join('')}</ul></div>`;
+  }
+  $('#offers').innerHTML = html;
+}
+function renderRecipes(){
+  const q = $('#recipe-q').value.trim().toLowerCase();
+  const p = $('#recipe-p').value;
+  const list = RECIPES.filter(r => (!q || r.t.toLowerCase().includes(q) || r.ing.some(([k]) => INGR[k][0].includes(q))) &&
+    (!p || (p === 'fav' ? favs.includes(r.id) : p === 'own' ? r.own : r.p === p)))
+    .sort((a, b) => info(b).s - info(a).s);
+  $('#recipes').innerHTML = list.map(r => recipeRow(r, `data-open="${r.id}"`)).join('')
+    || '<li class="muted">Ingen opskrifter matcher.</li>';
+}
+function openRecipe(id, dayIdx){
+  const r = R[id]; const f = factor(); const inf = info(r);
+  const [s] = planWindow();
+  const dayOpts = plan.days.map((d, i) => `<option value="${i}"${i === dayIdx ? ' selected' : ''}>${esc(fmtDay(addDays(s, i)))}</option>`).join('');
+  $('#dlg-body').innerHTML = `
+    <div class="spread"><h2 id="dlg-title" style="margin:0">${esc(r.t)}</h2><button class="btn btn-sm btn-ghost" data-close>Luk</button></div>
+    <p class="small muted">${r.tid} min · ${PROT[r.p]}${r.b ? ' · børnevenlig' : ''} · til ${Number(settings.voksne) + Number(settings.born)} personer</p>
+    <h3 style="margin-top:16px">Ingredienser</h3>
+    <ul class="ing">${r.ing.map(([k, a, u]) => { const o = bestOn(k, addDays(s, dayIdx || 0));
+      return `<li>${esc(qtyName(k, a * f, u))}${o ? `<br><span class="deal-note">${offerLine(o)}</span>` : ''}</li>`; }).join('')}</ul>
+    ${r.basis ? `<p class="small muted">Desuden: ${esc(r.basis)}</p>` : ''}
+    ${r.src ? `<p class="meta" style="margin-top:12px"><a class="link link-primary" href="${esc(r.src)}" target="_blank" rel="noopener">Se den fulde opskrift hos ${esc(new URL(r.src).hostname.replace(/^www\./, ''))}</a></p>` : ''}
+    <h3 style="margin-top:16px">Sådan gør du</h3>
+    <ol>${r.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+    <div class="row" style="margin-top:16px">
+      <button class="btn btn-sm" data-fav="${r.id}" aria-pressed="${favs.includes(r.id)}">${favs.includes(r.id) ? 'Fjern fra favoritter' : 'Gem som favorit'}</button>
+      ${r.own ? `<button class="btn btn-sm" data-edit="${r.id}">Rediger</button>` : ''}
+      ${blocked.includes(r.id) ? `<button class="btn btn-sm" data-unblock="${r.id}">Tag med igen</button>` : `<button class="btn btn-sm btn-ghost" data-block="${r.id}">Fravælg retten</button>`}
+    </div>
+    <div class="row" style="margin-top:8px">
+      <label class="small muted" for="dlg-day">Sæt på madplanen</label>
+      <select class="select select-sm w-auto" id="dlg-day">${dayOpts}</select>
+      <button class="btn btn-sm btn-primary" data-put="${r.id}">Sæt ind</button>
+    </div>`;
+  const dlg = $('#dlg');
+  if (!dlg.open) dlg.showModal();
+  dlg.querySelector('[data-close]').focus();
+}
+function safeRender(fn, el){
+  try { fn(); }
+  catch (e) {
+    console.error(e);
+    const box = $(el);
+    if (box) box.innerHTML = `<div class="alert alert-error mt-4" role="alert"><span>Noget gik galt her. Send et billede af denne besked: ${esc(e && e.message || e)} ${esc((e && e.stack || '').split('\n')[1] || '')}</span></div>`;
+  }
+}
+function renderAll(){
+  safeRender(() => { buildMatches(); computeAssignment(); }, '#days');
+  safeRender(renderPlan, '#days'); safeRender(renderShop, '#shop'); safeRender(renderOffers, '#offers'); safeRender(renderRecipes, '#recipes');
+}
+
+/* ---------- Indstillinger ---------- */
+function fillSettings(){
+  const f = $('#settings');
+  for (const k of ['voksne','born','dage','start','veg','maxTid','undgaa','samle','rester']) f.elements[k].value = settings[k];
+  f.elements.kunBorn.checked = !!settings.kunBorn;
+  $('#stores').innerHTML = DEALERS.map(d => `<label class="label text-base-content"><input type="checkbox" class="checkbox checkbox-primary" value="${d.id}"${settings.butikker.includes(d.id) ? ' checked' : ''}> ${esc(d.n)}</label>`).join('');
+}
+function readSettings(){
+  const f = $('#settings');
+  const next = {
+    voksne: Math.max(1, Number(f.elements.voksne.value) || 1), born: Math.max(0, Number(f.elements.born.value) || 0),
+    dage: Number(f.elements.dage.value), start: f.elements.start.value, veg: Number(f.elements.veg.value),
+    maxTid: Number(f.elements.maxTid.value), kunBorn: f.elements.kunBorn.checked, undgaa: f.elements.undgaa.value, samle: f.elements.samle.value, rester: Number(f.elements.rester.value),
+    butikker: [...document.querySelectorAll('#stores input:checked')].map(x => x.value)
+  };
+  if (!next.butikker.length) next.butikker = DEFAULTS.butikker.slice();
+  return next;
+}
+
+/* ---------- Lys og mørk tilstand ---------- */
+const DARK_MQ = window.matchMedia('(prefers-color-scheme: dark)');
+let themeChoice = 'system';
+function effectiveTheme(){ return themeChoice === 'system' ? (DARK_MQ.matches ? 'dark' : 'light') : themeChoice; }
+function applyTheme(choice){
+  themeChoice = ['light', 'dark'].includes(choice) ? choice : 'system';
+  if (themeChoice === 'system') delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = themeChoice;
+  save('theme', themeChoice);
+  $('#btn-theme').textContent = effectiveTheme() === 'dark' ? 'Lys tilstand' : 'Mørk tilstand';
+  document.querySelectorAll('input[name="theme"]').forEach(r => { r.checked = r.value === themeChoice; });
+}
+$('#btn-theme').addEventListener('click', () => applyTheme(effectiveTheme() === 'dark' ? 'light' : 'dark'));
+document.querySelectorAll('input[name="theme"]').forEach(r => r.addEventListener('change', () => applyTheme(r.value)));
+DARK_MQ.addEventListener('change', () => { if (themeChoice === 'system') applyTheme('system'); });
+
+/* ---------- Faneblade ---------- */
+const TABS = [...document.querySelectorAll('.tab')];
+function selectTab(tab, focus){
+  TABS.forEach(t => {
+    const on = t === tab;
+    t.setAttribute('aria-selected', on); t.classList.toggle('tab-active', on); t.tabIndex = on ? 0 : -1;
+    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+  });
+  if (focus) tab.focus();
+  window.scrollTo(0, 0);
+  try { sessionStorage.setItem(LS + 'tab', tab.id); } catch (e) {}
+}
+TABS.forEach((t, i) => {
+  t.addEventListener('click', () => selectTab(t));
+  t.addEventListener('keydown', e => {
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (d) { e.preventDefault(); selectTab(TABS[(i + d + TABS.length) % TABS.length], true); }
+  });
+});
+
+/* ---------- Hændelser ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.swap !== undefined) openSwap(Number(b.dataset.swap));
+  else if (b.dataset.swaprandom !== undefined) { const i = Number(b.dataset.swaprandom); $('#dlg').close(); swap(i); toast('Retten er byttet'); }
+  else if (b.dataset.pick) { const i = Number(b.dataset.pickday); $('#dlg').close(); setDay(i, b.dataset.pick); toast('Retten er byttet og låst'); document.querySelector(`[data-day="${i}"] .title`)?.focus(); }
+  else if (b.dataset.block) { const t = R[b.dataset.block].t; $('#dlg').close(); block(b.dataset.block); toast(`${t} bliver ikke foreslået igen`); }
+  else if (b.dataset.addpick) { const day = Number($('#add-day').value); $('#dlg').close(); setDay(day, b.dataset.addpick); toast(R[b.dataset.addpick].t + ' er sat på ' + fmtDay(addDays(planWindow()[0], day))); }
+  else if (b.dataset.addview) openRecipe(b.dataset.addview, Number(($('#add-day') || $('#home-day')).value));
+  else if (b.id === 'btn-home') openHome();
+  else if (b.dataset.rest !== undefined) { const i = Number(b.dataset.rest); plan.days[i + 1] = {id: plan.days[i].id, rest: true, locked: true}; save('plan', plan); renderAll(); toast('Lav dobbelt portion, og spis resten i morgen'); }
+  else if (b.dataset.blogsave) saveFromBlog(b.dataset.blogtitle, b.dataset.blogsave);
+  else if (b.dataset.unhome) { home = home.filter(h => h.key !== b.dataset.unhome); save('home', home); infoCache = {}; renderHome(); renderAll(); }
+  else if (b.dataset.clearhome !== undefined) { home = []; save('home', home); infoCache = {}; renderHome(); renderAll(); }
+  else if (b.dataset.homepick) { const day = Number($('#home-day').value); $('#dlg').close(); setDay(day, b.dataset.homepick); toast(R[b.dataset.homepick].t + ' er sat på ' + fmtDay(addDays(planWindow()[0], day))); }
+  else if (b.dataset.newown) startOwnFrom(b.dataset.newown);
+  else if (b.id === 'btn-add-dish') openAddDish();
+  else if (b.dataset.edit) openEditor(b.dataset.edit);
+  else if (b.dataset.delete) deleteRecipe(b.dataset.delete);
+  else if (b.id === 'btn-add-recipe') openEditor();
+  else if (b.dataset.unblock) { unblock(b.dataset.unblock); toast('Retten kan foreslås igen'); }
+  else if (b.dataset.lock !== undefined) { const d = plan.days[Number(b.dataset.lock)]; d.locked = !d.locked; save('plan', plan); renderPlan(); document.querySelector(`[data-lock="${b.dataset.lock}"]`).focus(); }
+  else if (b.dataset.open) openRecipe(b.dataset.open, b.dataset.dayidx !== undefined ? Number(b.dataset.dayidx) : 0);
+  else if (b.dataset.close !== undefined) $('#dlg').close();
+  else if (b.dataset.fav) {
+    const id = b.dataset.fav;
+    favs = favs.includes(id) ? favs.filter(x => x !== id) : favs.concat(id);
+    save('favs', favs); renderRecipes(); openRecipe(id, Number($('#dlg-day').value));
+    $('#dlg').querySelector('[data-fav]').focus();
+  } else if (b.dataset.put) { const i = Number($('#dlg-day').value); setDay(i, b.dataset.put); $('#dlg').close(); toast('Retten er sat ind og låst'); }
+});
+$('#dlg').addEventListener('click', e => { if (e.target === $('#dlg')) $('#dlg').close(); });
+document.addEventListener('change', e => {
+  const k = e.target.dataset && e.target.dataset.check;
+  if (k) { checked[k] = e.target.checked; save('checked', checked); e.target.closest('.check').classList.toggle('done', e.target.checked); }
+});
+$('#btn-generate').addEventListener('click', () => { swap.skip = {}; generate(); toast('Ny madplan lavet'); });
+$('#btn-refresh').addEventListener('click', () => refresh(true));
+$('#btn-save').addEventListener('click', async () => {
+  const next = readSettings();
+  const storesChanged = next.butikker.slice().sort().join() !== settings.butikker.slice().sort().join();
+  settings = next; save('settings', settings);
+  if (storesChanged) await refresh(true, true);
+  generate(); selectTab($('#tab-plan'), true); toast('Indstillinger gemt');
+});
+$('#btn-uncheck').addEventListener('click', () => { checked = {}; save('checked', checked); renderShop(); });
+$('#btn-copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(shopText()); toast('Listen er kopieret'); }
+  catch (e) { toast('Kunne ikke kopiere'); }
+});
+if (navigator.share) {
+  $('#btn-share').hidden = false;
+  $('#btn-share').addEventListener('click', () => navigator.share({title: 'Indkøbsliste', text: shopText()}).catch(() => {}));
+}
+$('#offer-q').addEventListener('input', renderOffers);
+document.addEventListener('input', e => { if (e.target.id === 'swap-q') renderSwapList(Number(e.target.dataset.swapday)); });
+$('#recipe-q').addEventListener('input', () => { renderRecipes(); blogSearchRecipes($('#recipe-q').value); });
+$('#recipe-p').addEventListener('change', renderRecipes);
+
+async function refresh(force, noRender){
+  try {
+    await loadOffers(force);
+    const t = new Date(offersTs).toLocaleString('da-DK', {weekday:'short', hour:'2-digit', minute:'2-digit'});
+    setStatus(`${offers.length} tilbud fra ${settings.butikker.map(dealerName).join(', ')} · hentet ${t}`);
+  } catch (e) {
+    setStatus(e.message === 'offline'
+      ? 'Kunne ikke hente nye tilbud. Viser de senest gemte.'
+      : (offers.length ? e.message : 'Kunne ikke hente tilbud. Tjek forbindelsen og prøv igen.'), true);
+  }
+  if (!noRender && plan) renderAll();
+}
+
+/* ---------- Fælles madplan: Firebase Realtime Database over REST + live-stream ---------- */
+// Alt under /familier/<kode> deles. Koden er lang og tilfældig; den, der har linket, kan se og ændre planen.
+// Rækkefølgen tæller: egne retter og indstillinger skal være på plads, før planen der bruger dem
+const SHARED = ['custom', 'settings', 'home', 'favs', 'blocked', 'checked', 'plan'];
+let sync = load('sync', null);            // {db, code}
+let syncES = null, syncReady = false, syncApplying = false, syncLast = 0;
+const syncQueue = {};
+// Familiens Firebase-database (beskyttet af reglerne i README.md, ikke af hemmeligholdelse)
+const DEFAULT_DB = 'https://madplan-a592f-default-rtdb.europe-west1.firebasedatabase.app';
+const DB_RX = /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.(firebaseio\.com|firebasedatabase\.app)$/;
+function validDb(u){
+  u = String(u || '').trim().replace(/\/+$/, '');
+  if (DB_RX.test(u)) return u;
+  if (/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(u) && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return u; // lokal test
+  return null;
+}
+const nodeUrl = (path) => `${sync.db}/familier/${encodeURIComponent(sync.code)}${path ? '/' + path : ''}.json`;
+function newCode(){
+  const a = new Uint8Array(18); crypto.getRandomValues(a);
+  return Array.from(a, b => 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 56]).join('');
+}
+function syncOut(k, v){
+  if (!sync || syncApplying || !SHARED.includes(k)) return;
+  syncQueue[k] = v;
+  clearTimeout(syncOut.t);
+  syncOut.t = setTimeout(flushSync, 500);
+}
+async function flushSync(){
+  if (!sync || !syncReady) return;
+  const keys = Object.keys(syncQueue);
+  for (const k of keys) {
+    const v = syncQueue[k]; delete syncQueue[k];
+    try {
+      const r = await fetch(nodeUrl(k), {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(v ?? null)});
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      syncLast = Date.now(); renderSync();
+    } catch (e) { syncQueue[k] ??= v; setSyncState('Kunne ikke gemme i den fælles plan. Prøver igen.', true); clearTimeout(syncOut.t); syncOut.t = setTimeout(flushSync, 5000); return; }
+  }
+}
+function localSnapshot(){
+  return {custom: RECIPES.filter(r => r.own), settings, home, favs, blocked, checked, plan};
+}
+// Læg en ændring fra den anden telefon ind lokalt, uden at sende den tilbage
+function applyRemote(k, v){
+  if (!SHARED.includes(k)) return;
+  // Firebase gemmer ikke tomme lister og kan sende lister tilbage som objekter
+  const LISTS = ['favs', 'blocked', 'home', 'custom'];
+  if (LISTS.includes(k)) v = v == null ? [] : Array.isArray(v) ? v.filter(x => x != null) : Object.values(v);
+  if (k === 'checked' && (v == null || typeof v !== 'object')) v = {};
+  if (k === 'plan' && v && v.days && !Array.isArray(v.days)) v.days = Object.values(v.days);
+  if (JSON.stringify(load(k, null)) === JSON.stringify(v ?? null)) return;
+  syncApplying = true;
+  try {
+    const prevStores = settings.butikker.slice().sort().join();
+    if (k === 'plan') { plan = v && v.days ? v : plan; if (plan) plan.days = (plan.days || []).filter(d => d && R[d.id]); }
+    if (k === 'checked') checked = v || {};
+    if (k === 'favs') favs = v || [];
+    if (k === 'blocked') blocked = v || [];
+    if (k === 'home') { home = v || []; home.forEach(h => { if (h.key.startsWith('x:')) registerIngr(h.key, h.name); }); }
+    if (k === 'custom') {
+      for (let i = RECIPES.length - 1; i >= 0; i--) if (RECIPES[i].own) { delete R[RECIPES[i].id]; RECIPES.splice(i, 1); }
+      try { localStorage.setItem(LS + 'custom', JSON.stringify(v || [])); } catch (e) {}
+      loadCustom();
+    }
+    if (k === 'settings') { settings = Object.assign({}, DEFAULTS, v || {}); fillSettings(); }
+    try { if (v == null) localStorage.removeItem(LS + k); else localStorage.setItem(LS + k, JSON.stringify(v)); } catch (e) {}
+    if (k === 'settings' && prevStores !== settings.butikker.slice().sort().join()) refresh(false);
+  } finally { syncApplying = false; }
+}
+function rerenderAfterRemote(){
+  infoCache = {};
+  if (plan && plan.days.length) renderAll();
+  renderBlocked(); renderHome();
+}
+function startSync(){
+  stopSync();
+  if (!sync) { renderSync(); return; }
+  setSyncState('Forbinder til den fælles plan…');
+  syncES = new EventSource(nodeUrl(''));
+  const onData = (type, e) => {
+    let msg; try { msg = JSON.parse(e.data); } catch (err) { return; }
+    if (!msg) return;
+    const path = (msg.path || '/').split('/').filter(Boolean);
+    if (!path.length) {
+      // Første besked: hele den fælles plan. Er den tom, er vi de første og lægger vores op
+      if (!syncReady) {
+        syncReady = true;
+        if (!msg.data) { const snap = localSnapshot(); SHARED.forEach(k => { syncQueue[k] = snap[k]; }); flushSync(); }
+        else { Object.keys(syncQueue).forEach(k => delete syncQueue[k]); SHARED.forEach(k => applyRemote(k, msg.data[k])); }
+      } else if (msg.data) SHARED.forEach(k => { if (type === 'put' || k in msg.data) applyRemote(k, msg.data[k]); });
+    } else if (path.length === 1) {
+      applyRemote(path[0], msg.data);
+    } else {
+      // Dybere ændring: hent hele nøglen igen
+      fetch(nodeUrl(path[0])).then(r => r.json()).then(v => { applyRemote(path[0], v); rerenderAfterRemote(); }).catch(() => {});
+    }
+    syncLast = Date.now();
+    rerenderAfterRemote(); renderSync();
+  };
+  syncES.addEventListener('put', e => onData('put', e));
+  syncES.addEventListener('patch', e => onData('patch', e));
+  syncES.addEventListener('auth_revoked', () => setSyncState('Adgangen til den fælles plan blev afvist.', true));
+  syncES.addEventListener('cancel', () => setSyncState('Databasen afviste adgang. Tjek reglerne i Firebase.', true));
+  syncES.onerror = () => { if (syncES && syncES.readyState === 2) setSyncState('Forbindelsen til den fælles plan er tabt. Genindlæs siden.', true); };
+}
+function stopSync(){ if (syncES) { syncES.close(); syncES = null; } syncReady = false; }
+function shareLink(){
+  const base = location.href.split('#')[0];
+  return `${base}#db=${encodeURIComponent(sync.db)}&familie=${encodeURIComponent(sync.code)}`;
+}
+function setSyncState(msg, err){ const el = $('#sync-state'); if (el) { el.textContent = msg; el.classList.toggle('text-error', !!err); } }
+function renderSync(){
+  const box = $('#sync-box'); if (!box) return;
+  if (!sync) {
+    box.innerHTML = `
+      <p class="meta">Del madplan, indkøbsliste, favoritter, egne retter og hjemmevarer med resten af familien. Ændringer vises med det samme på alle telefoner.</p>
+      <label class="fieldset-legend" for="sync-db">Database-adresse fra Firebase</label>
+      <input class="input w-full" id="sync-db" type="url" placeholder="https://jeres-projekt-default-rtdb.europe-west1.firebasedatabase.app" value="${esc(load('syncDb', DEFAULT_DB))}">
+      <div class="row" style="margin-top:10px"><button class="btn btn-primary" type="button" id="btn-sync-create">Opret fælles plan</button></div>
+      <p class="meta" style="margin-top:8px">Har I allerede en fælles plan? Åbn delelinket på denne telefon i stedet.</p>`;
+    return;
+  }
+  const t = syncLast ? new Date(syncLast).toLocaleTimeString('da-DK', {hour: '2-digit', minute: '2-digit'}) : '';
+  box.innerHTML = `
+    <p class="meta" id="sync-state">${syncReady ? `Forbundet${t ? ' · sidst opdateret ' + t : ''}` : 'Forbinder…'}</p>
+    <label class="fieldset-legend" for="sync-link">Delelink: send det til den, I deler madplanen med</label>
+    <input class="input w-full" id="sync-link" type="text" readonly value="${esc(shareLink())}">
+    <div class="row" style="margin-top:10px">
+      <button class="btn btn-sm" type="button" id="btn-sync-copy">Kopiér link</button>
+      ${navigator.share ? '<button class="btn btn-sm" type="button" id="btn-sync-share">Del link</button>' : ''}
+      <button class="btn btn-sm btn-ghost" type="button" id="btn-sync-leave">Forlad fælles plan</button>
+    </div>
+    <p class="meta" style="margin-top:8px">Alle med linket kan se og ændre jeres madplan, så del det kun med familien.</p>`;
+}
+function joinFromHash(){
+  const h = new URLSearchParams(location.hash.slice(1));
+  const db = validDb(h.get('db')), code = h.get('familie');
+  if (!db || !code || !/^[A-Za-z0-9]{16,64}$/.test(code)) return false;
+  sync = {db, code}; save('sync', sync);
+  history.replaceState(null, '', location.pathname + location.search);
+  return true;
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'btn-sync-create') {
+    const db = validDb($('#sync-db').value);
+    if (!db) { toast('Indsæt database-adressen fra Firebase, fx https://…firebasedatabase.app'); $('#sync-db').focus(); return; }
+    save('syncDb', db);
+    sync = {db, code: newCode()}; save('sync', sync);
+    startSync(); renderSync(); toast('Fælles plan oprettet. Send linket til den anden.');
+  } else if (b.id === 'btn-sync-copy') {
+    try { await navigator.clipboard.writeText(shareLink()); toast('Linket er kopieret'); } catch (err) { $('#sync-link').select(); }
+  } else if (b.id === 'btn-sync-share') {
+    navigator.share({title: 'Vores madplan', url: shareLink()}).catch(() => {});
+  } else if (b.id === 'btn-sync-leave') {
+    if (!confirm('Forlad den fælles plan på denne telefon? Planen bliver liggende her, men ændringer deles ikke længere.')) return;
+    stopSync(); sync = null; try { localStorage.removeItem(LS + 'sync'); } catch (err) {} renderSync(); toast('Den fælles plan er forladt på denne telefon');
+  }
+});
+
+window.addEventListener('error', e => { try { toast('Fejl: ' + (e.message || 'ukendt') + ' (linje ' + (e.lineno || '?') + ')'); } catch (x) {} });
+window.addEventListener('unhandledrejection', e => { try { toast('Fejl: ' + ((e.reason && e.reason.message) || e.reason || 'ukendt')); } catch (x) {} });
+
+(async function init(){
+  fillSettings(); renderBlocked(); applyTheme(load('theme', 'system'));
+  try { const t = sessionStorage.getItem(LS + 'tab'); if (t && document.getElementById(t)) selectTab(document.getElementById(t)); } catch (e) {}
+  loadCustom();
+  home.forEach(h => { if (h.key.startsWith('x:')) registerIngr(h.key, h.name); });
+  if (plan) plan.days = plan.days.filter(d => d && R[d.id]);
+  const joined = joinFromHash();
+  renderSync();
+  await refresh(false, true);
+  if (!plan || !plan.days.length) generate(); else renderAll();
+  if (sync) startSync();
+  if (joined) toast('Forbundet til jeres fælles madplan');
+})();
+</script>
+</body>
+</html>

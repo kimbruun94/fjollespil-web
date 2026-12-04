@@ -1,0 +1,12 @@
+{
+  "name": "Ugens madplan",
+  "short_name": "Madplan",
+  "lang": "da",
+  "start_url": "madplan.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f2ea",
+  "theme_color": "#f6f2ea",
+  "icons": [{ "src": "icons/madplan.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any" }]
+}

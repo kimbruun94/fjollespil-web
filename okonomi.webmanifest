@@ -1,0 +1,12 @@
+{
+  "name": "Vores økonomi",
+  "short_name": "Økonomi",
+  "lang": "da",
+  "start_url": "okonomi.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f1f2f5",
+  "theme_color": "#f1f2f5",
+  "icons": [{ "src": "icons/okonomi.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any" }]
+}
