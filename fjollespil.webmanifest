@@ -1,0 +1,12 @@
+{
+  "name": "Fjollespil",
+  "short_name": "Fjollespil",
+  "lang": "da",
+  "start_url": "fjollespil.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#8fd8ff",
+  "theme_color": "#8fd8ff",
+  "icons": [{ "src": "icons/fjollespil.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any" }]
+}

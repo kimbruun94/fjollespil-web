@@ -1,0 +1,2082 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vores økonomi</title>
+<meta name="description" content="Faste betalinger, forbrug og hvad der er tilbage til næste løn">
+<script>try { const t = localStorage.getItem('okonomi.v1.theme'); if (t === '"light"' || t === '"dark"') document.documentElement.dataset.theme = JSON.parse(t); } catch (e) {}</script>
+<link href="https://cdn.jsdelivr.net/npm/daisyui@5.8.1/daisyui.css" rel="stylesheet" type="text/css">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* DaisyUI-tema "økonomi": kølige neutraler, hvide kort på grå flade, blå primær. Ingen skygger på flader, ingen gradienter */
+:root:root{
+  --color-base-100:#ffffff; --color-base-200:#f1f2f5; --color-base-300:#e2e5ea; --color-base-content:#14171c;
+  --color-primary:#2a5bd7; --color-primary-content:#ffffff;
+  --color-secondary:#2f4f86; --color-secondary-content:#ffffff;
+  --color-accent:#2f4f86; --color-accent-content:#ffffff;
+  --color-neutral:#1c1f25; --color-neutral-content:#f1f2f5;
+  --color-info:#2f5f8a; --color-info-content:#ffffff;
+  --color-success:#2d6a4a; --color-success-content:#ffffff;
+  --color-warning:#8a5f0e; --color-warning-content:#ffffff;
+  --color-error:#a33d22; --color-error-content:#ffffff;
+  --radius-selector:.5rem; --radius-field:.625rem; --radius-box:1rem;
+  --size-selector:.25rem; --size-field:.25rem; --border:1px; --depth:0; --noise:0;
+  --text-2:#5b616c; --text-3:#868c97; --pos:#1f7a4d; --late:#b8432a; --bar:#2a5bd7; --bar-track:#eceef2;
+  --nav-bg:#ffffff; --float-shadow:0 16px 40px rgba(20,25,40,.16);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:root:not([data-theme="light"]){
+    --color-base-100:#1a1c21; --color-base-200:#111317; --color-base-300:#2c2f36; --color-base-content:#eceef2;
+    --color-primary:#8fb0f5; --color-primary-content:#0c1a3a;
+    --color-secondary:#9db7e8; --color-secondary-content:#10203d;
+    --color-accent:#9db7e8; --color-accent-content:#10203d;
+    --color-neutral:#eceef2; --color-neutral-content:#111317;
+    --color-error:#f0a08a; --color-error-content:#2a120b;
+    --text-2:#a4a9b3; --text-3:#7e848f; --pos:#7fd3a6; --late:#f29a85; --bar:#8fb0f5; --bar-track:#262930;
+    --nav-bg:#1a1c21; --float-shadow:0 16px 40px rgba(0,0,0,.5);
+    color-scheme:dark;
+  }
+}
+:root:root[data-theme="dark"]{
+  --color-base-100:#1a1c21; --color-base-200:#111317; --color-base-300:#2c2f36; --color-base-content:#eceef2;
+  --color-primary:#8fb0f5; --color-primary-content:#0c1a3a;
+  --color-secondary:#9db7e8; --color-secondary-content:#10203d;
+  --color-accent:#9db7e8; --color-accent-content:#10203d;
+  --color-neutral:#eceef2; --color-neutral-content:#111317;
+  --color-error:#f0a08a; --color-error-content:#2a120b;
+  --text-2:#a4a9b3; --text-3:#7e848f; --pos:#7fd3a6; --late:#f29a85; --bar:#8fb0f5; --bar-track:#262930;
+  --nav-bg:#1a1c21; --float-shadow:0 16px 40px rgba(0,0,0,.5);
+  color-scheme:dark;
+}
+
+/* Husregler: kun regular og medium, ingen versaler */
+html{background:var(--color-base-200)}
+body{margin:0;background:var(--color-base-200);color:var(--color-base-content);font:16px/1.55 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.btn,.tab,.stat-value,.fieldset-legend,h1,h2,h3,strong,b{font-weight:500}
+.btn{text-transform:none}
+.modal-box,.toast .alert{box-shadow:var(--float-shadow)}
+.btn:not(.btn-primary):not(.btn-ghost):not(.btn-link):not(:checked){background:var(--color-base-100);border-color:var(--color-base-300)}
+.join-item.btn:checked{background:var(--color-primary);border-color:var(--color-primary);color:var(--color-primary-content)}
+.toast .alert{background:var(--color-neutral);color:var(--color-neutral-content);border:0}
+
+.wrap{max-width:720px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(120px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left))}
+h1,h2,.serif{font-family:"Inter Tight","Inter",system-ui,sans-serif;letter-spacing:-.02em}
+h1{font-size:2.1rem;line-height:1.15;margin:0 0 6px}
+h2{font-size:1.3rem;margin:28px 0 10px}
+h3{font-size:1rem;margin:0}
+.lede{color:var(--text-2);margin:0;max-width:32em}
+.meta{font-size:.85rem;color:var(--text-2)}
+.faint{color:var(--text-3)}
+.pos{color:var(--pos)}
+.late{color:var(--late)}
+.sync-status{font-size:.85rem;color:var(--text-3);margin:10px 0 0;min-height:1.3em}
+.sync-status.err{color:var(--color-error)}
+.spread{display:flex;gap:12px;justify-content:space-between;align-items:flex-start}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+[hidden]{display:none !important}
+
+/* Faner: DaisyUI tabs-box, fast i bunden på mobil */
+.tabs-nav{margin:20px 0 4px;position:sticky;top:8px;z-index:5;width:100%}
+.tabs-nav .tab{flex:1}
+@media (max-width:640px){
+  .tabs-nav{position:fixed;left:0;right:0;top:auto;bottom:0;margin:0;border-radius:0;padding:8px max(8px, env(safe-area-inset-right)) max(14px, calc(env(safe-area-inset-bottom) + 6px)) max(8px, env(safe-area-inset-left));background:var(--nav-bg);border-top:1px solid var(--color-base-300);box-shadow:var(--float-shadow)}
+  .tabs-nav .tab{padding-inline:2px;font-size:.78rem}
+  h1{font-size:1.8rem}
+  .toast{margin-bottom:calc(84px + env(safe-area-inset-bottom))}
+}
+
+/* Nøgletal */
+.stats{width:100%;margin:18px 0 16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:hidden}
+.stat{min-width:0;padding-inline:14px}
+.stat-title{white-space:normal;color:var(--text-2)}
+.stat-desc{white-space:normal;line-height:1.3;color:var(--text-2)}
+.stat-value{font-family:"Inter Tight","Inter",system-ui,sans-serif;letter-spacing:-.02em;font-size:1.55rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Paneler og lister */
+.panel{background:var(--color-base-100);border:1px solid var(--color-base-300);border-radius:var(--radius-box);padding:4px 16px;margin:12px 0}
+.panel-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:baseline;padding:12px 0 4px}
+.rows{list-style:none;margin:0;padding:0}
+.rows > li{border-bottom:1px solid var(--color-base-300)}
+.rows > li:last-child{border-bottom:0}
+.line{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;width:100%}
+.rowbtn{background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;transition:color .15s}
+.rowbtn:hover .name{color:var(--color-primary)}
+.rowbtn:focus-visible,.monthnav button:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px;border-radius:var(--radius-field)}
+.line .main{min-width:0;flex:1}
+.name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:color .15s}
+.amount{white-space:nowrap;text-align:right}
+.amount .meta{display:block}
+.when{width:52px;flex:none;color:var(--text-2);font-size:.85rem}
+.sum-line{display:flex;justify-content:space-between;gap:12px;padding:10px 0}
+.sum-line > span:last-child{white-space:nowrap;text-align:right}
+.sum-line.total{border-top:1px solid var(--color-base-300);font-weight:500}
+.empty{font-size:.9rem;color:var(--text-3);padding:12px 0;margin:0}
+.group-head{display:flex;justify-content:space-between;gap:12px;padding:16px 0 4px;color:var(--text-2);font-size:.85rem}
+
+/* Forbrug pr. kategori */
+.bar{display:block;height:6px;background:var(--bar-track);border-radius:3px;margin-top:6px;overflow:hidden}
+.bar > i{display:block;height:100%;background:var(--bar);border-radius:3px}
+.bar > i.over{background:var(--late)}
+/* Grafer: tre serier (faste, løbende, engangs), farverne er valideret for farveblindhed i begge tilstande */
+:root{--s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--s4:#eda100;--s5:#e87ba4;--tick:#1f2126;--bar-n:#8d918f}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--s5:#d55181;--tick:#ecebe7;--bar-n:#7d817f}}
+:root[data-theme="dark"]{--s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--s5:#d55181;--tick:#ecebe7;--bar-n:#7d817f}
+.key{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:8px;vertical-align:0}
+.tickkey{height:2px;width:14px;background:var(--tick);vertical-align:3px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.85rem;color:var(--text-2);padding:12px 0 8px}
+.stackbar{display:flex;gap:2px;height:14px;border-radius:4px;overflow:hidden;margin:0 0 4px}
+.stackbar i{display:block;min-width:2px}
+.chart{padding:8px 0 0 28px}
+.plot{position:relative;height:180px;border-bottom:1px solid var(--color-base-300)}
+.gl{position:absolute;left:0;right:0;border-top:1px solid var(--bar-track)}
+.gl em{position:absolute;left:-28px;top:-.6em;font-style:normal;font-size:.7rem;color:var(--text-3)}
+.cols{position:absolute;inset:0;display:flex;gap:4px;align-items:flex-end}
+.col{position:relative;flex:1;height:100%;background:none;border:0;padding:0;cursor:pointer;display:flex;align-items:flex-end;justify-content:center}
+.col:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px;border-radius:4px}
+.stk{display:flex;flex-direction:column-reverse;gap:2px;width:min(70%,22px);border-radius:4px 4px 0 0;overflow:hidden}
+.stk i{display:block;min-height:1px}
+.tick{position:absolute;left:8%;right:8%;height:2px;background:var(--tick);border-radius:1px}
+.tip{display:none;position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);z-index:3;white-space:nowrap;text-align:left;font-size:.8rem;line-height:1.45;padding:8px 10px;border-radius:var(--radius-field);background:var(--color-neutral);color:var(--color-neutral-content);box-shadow:var(--float-shadow);pointer-events:none}
+.col:first-child .tip,.col:nth-child(2) .tip{left:0;transform:none}
+.col:last-child .tip,.col:nth-last-child(2) .tip{left:auto;right:0;transform:none}
+.col:hover .tip,.col:focus-visible .tip{display:block}
+.col:hover .stk{opacity:.85}
+.xl{display:flex;gap:4px;font-size:.7rem;color:var(--text-3);padding-top:4px}
+.xl span{flex:1;text-align:center}
+.wf{position:relative;display:flex;gap:10px;height:190px;margin:16px 0 0;border-bottom:1px solid var(--color-base-300)}
+.wf0{position:absolute;left:0;right:0;border-top:1px solid var(--color-base-300)}
+.wfc{position:relative;flex:1}
+.wfb{position:absolute;left:12%;right:12%;border-radius:4px}
+.wfl{position:absolute;left:0;right:0;text-align:center;font-size:.8rem;color:var(--text-2);white-space:nowrap}
+.wfx{gap:10px}
+.splitbar{position:relative;display:flex;gap:2px;height:18px;border-radius:4px;overflow:hidden;margin:16px 0 4px}
+.splitbar i{display:block;min-width:2px}
+.incmark{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--tick)}
+.rplot .zero{border-top:1px solid var(--color-base-300)}
+.rbar{position:absolute;left:18%;right:18%;background:var(--s1);border-radius:3px}
+.bufbar{position:relative;height:10px;background:var(--bar-track);border-radius:5px;margin:8px 0 4px}
+.bufbar i{display:block;height:100%;background:var(--s3);border-radius:5px}
+.bufbar span{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--text-3)}
+.heatwrap{overflow-x:auto;margin:0 -4px}
+.heat{border-collapse:separate;border-spacing:2px;font-size:.78rem;width:100%}
+.heat th{font-weight:400;color:var(--text-2);text-align:left;white-space:nowrap;padding:2px 6px 2px 0}
+.heat thead th{text-align:center;padding:0 0 4px}
+.heat td{padding:0}
+.heat .hc{display:block;width:100%;min-width:40px;height:28px;border:0;border-radius:3px;font:inherit;font-size:.72rem;color:var(--color-base-content);cursor:pointer}
+.heat .hc.dark{color:#fff}
+.heat .hc:focus-visible{outline:2px solid var(--color-primary);outline-offset:1px}
+.heat .tot{white-space:nowrap;text-align:right;color:var(--text-2);padding-left:8px}
+.income-row{grid-template-columns:1.3fr 1fr 1fr 1.1fr auto;align-items:end;margin-bottom:8px}
+@media (max-width:640px){.income-row{grid-template-columns:1fr 1fr;padding-bottom:8px;border-bottom:1px solid var(--color-base-300)}}
+.tbl summary{cursor:pointer;font-size:.85rem;color:var(--text-2);padding:8px 0}
+.tbl td,.tbl th{white-space:nowrap;font-weight:400}
+/* Dashboard i landskab på pc: kun Overblik bliver bredt, de andre faner holder en læsbar bredde */
+.kpi-x{display:none}
+@media (min-width:1100px){
+  .wrap,.wrap.wide{max-width:1360px}
+  .top{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
+  .top header{flex:1;min-width:320px}
+  .top header .spread{justify-content:flex-start;gap:16px}
+  .top .tabs-nav{width:auto;margin:0 0 4px;flex:none}
+  .top .tabs-nav .tab{flex:none;padding-inline:18px}
+  .cols2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:0 24px;align-items:start}
+  #p-spend .panel .rows{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}
+  #p-spend .panel .rows > li:nth-last-child(2):nth-child(odd){border-bottom:0}
+  #tx-list{columns:2;column-gap:24px}
+  #tx-list > .panel{break-inside:avoid;margin-top:0;margin-bottom:12px}
+  .searchbar{max-width:720px}
+  .settings{display:grid;grid-template-columns:1fr 1fr;gap:0 40px;align-items:start}
+  .settings section:nth-child(2){border-top:0}
+  .settings > p{grid-column:1/-1}
+  .dash{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 24px;align-items:stretch}
+  .sec{display:flex;flex-direction:column;grid-column:span 4;min-width:0}
+  .sec > .panel{flex:1}
+  .sec-kpi{grid-column:1/-1}
+  .sec-kpi .stats{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .kpi-x{display:block}
+  .sec-month{grid-column:span 8}
+  .sec-raad{grid-column:span 4}
+  .sec-trend{grid-column:span 8}
+  .sec-ins,.sec-bal{grid-column:span 6}
+  .rows-2{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}
+  .rows-2 > li:nth-last-child(2):nth-child(odd){border-bottom:0}
+  .sec-flow,.sec-split{grid-column:span 6}
+  .sec-rate{grid-column:span 8}
+  .sec-buffer{grid-column:span 4}
+  .sec-heat{grid-column:1/-1}
+  .sec-acc,.sec-loans{grid-column:span 3}
+  .sec-ins + .sec-loans{grid-column:span 6}
+  .sec-trend .plot{height:340px}
+  .sec-flow .wf{height:300px}
+}
+.monthnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:18px 0 0}
+.monthnav h2{margin:0;text-align:center;flex:1}
+
+/* Formularer */
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+.form .full{grid-column:1/-1}
+.form .fieldset{padding:0}
+.searchbar{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 4px}
+.searchbar .input{flex:1;min-width:180px}
+.searchbar .select{width:auto;flex:none}
+dialog.modal:not([open]){display:none !important}
+.modal,.modal-box{transition-duration:.2s !important}
+.modal-box h2{font-size:1.4rem;margin:0 0 4px}
+.settings section{border-top:1px solid var(--color-base-300);padding:4px 0 16px}
+.settings section:first-child{border-top:0}
+.settings h2{margin-top:16px}
+code{font-size:.85em;word-break:break-all}
+@media (max-width:520px){
+  .form{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr;grid-auto-flow:row}
+  .stat{padding:10px 14px}
+  .stat + .stat{border-left:0 !important;border-top:1px solid var(--color-base-300)}
+  .stat-value{font-size:1.4rem}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none !important;animation:none !important}}
+
+/* ---------- Design 2: kort med titlen indeni, nøgletal som egne kort, sidebjælke på pc ---------- */
+.panel{border-radius:20px;padding:4px 20px}
+h2{font-size:1.1rem;letter-spacing:-.01em}
+.sec{background:var(--color-base-100);border:1px solid var(--color-base-300);border-radius:20px;padding:18px 20px 8px;margin:14px 0}
+.sec > h2{margin:0 0 4px;font-size:1rem;color:var(--color-base-content)}
+.sec > .panel{border:0;background:none;padding:0;margin:0;border-radius:0}
+.sec > .meta{margin-top:0}
+.sec-kpi{background:none;border:0;padding:0}
+.sec-kpi .stats{display:grid;grid-template-columns:1fr;gap:12px;background:none;border:0;border-radius:0;overflow:visible;margin:8px 0 0}
+.sec-kpi .stat{background:var(--color-base-100);border:1px solid var(--color-base-300) !important;border-radius:20px;padding:16px 20px}
+.sec-kpi .stat-title{font-size:.85rem}
+.sec-kpi .stat-value{font-size:1.6rem}
+.sec-kpi .stat.kpi-hero{background:var(--color-primary);border-color:var(--color-primary) !important;color:var(--color-primary-content)}
+.sec-kpi .stat.kpi-hero .stat-title,.sec-kpi .stat.kpi-hero .stat-desc{color:var(--color-primary-content);opacity:.85}
+.sec-kpi .stat.kpi-hero .stat-value{font-size:2.3rem}
+.sec-kpi .stat.kpi-hero .stat-value span{color:inherit}
+.stat-value{font-weight:500}
+.panel-head .serif{font-size:1.8rem !important}
+.balchart{position:relative;height:170px;margin:8px 0 4px;outline:none}
+.balchart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.balchart:focus-visible{outline:2px solid var(--color-primary);outline-offset:4px;border-radius:8px}
+.balchart .cursor{position:absolute;top:0;bottom:0;width:1px;background:var(--text-3);display:none;pointer-events:none}
+.balchart .dot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--s1);border:2px solid var(--color-base-100);display:none;pointer-events:none}
+.balchart .tip{display:none}
+.balchart.on .cursor,.balchart.on .dot,.balchart.on .tip{display:block}
+.balchart .tip{transform:translateX(-50%);bottom:auto;top:-8px}
+.donut-wrap{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.donut{position:relative;width:150px;height:150px;flex:none}
+.donut svg{width:100%;height:100%;transform:rotate(-90deg)}
+.donut .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.donut .mid b{font-family:"Inter Tight","Inter",sans-serif;font-size:1.4rem;font-weight:500}
+.donut-wrap .rows{flex:1;min-width:200px}
+@media (min-width:640px){
+  .sec-kpi .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sec-kpi .stat.kpi-hero{grid-column:1/-1}
+}
+@media (min-width:1100px){
+  .wrap,.wrap.wide{max-width:1440px;display:grid;grid-template-columns:220px minmax(0,1fr);column-gap:40px;align-items:start}
+  .wrap > *{grid-column:2}
+  .wrap > .top{grid-column:1;grid-row:1 / 99;position:sticky;top:24px;display:block}
+  .top header{min-width:0}
+  .top header .spread{flex-direction:column;align-items:flex-start;gap:8px}
+  .top h1{font-size:1.4rem}
+  .top .lede{font-size:.85rem;margin-top:4px}
+  .top .tabs-nav{display:flex;flex-direction:column;align-items:stretch;gap:2px;margin:28px 0 0;padding:0;background:none;border:0;max-width:none;width:100%}
+  .top .tabs-nav .tab{justify-content:flex-start;height:auto;padding:10px 14px;border-radius:12px;font-size:.95rem;flex:none}
+  .top .tabs-nav .tab-active{background:var(--color-base-100);border:1px solid var(--color-base-300)}
+  .wrap > .sync-status{margin-top:0}
+  .dash{gap:16px 16px}
+  .sec{margin:0}
+  .sec-kpi .stats{grid-template-columns:1.6fr repeat(4,minmax(0,1fr));margin:0}
+  .sec-kpi .stat.kpi-hero{grid-column:auto}
+  .sec-month{grid-column:span 8}
+  .sec-raad{grid-column:span 4}
+  .sec-trend{grid-column:span 8}
+  .sec-split{grid-column:span 4}
+  .sec-flow,.sec-rate{grid-column:span 6}
+  .sec-buffer,.sec-soon,.sec-where{grid-column:span 4}
+  .sec-bal,.sec-ins{grid-column:span 6}
+}
+</style>
+<link rel="manifest" href="okonomi.webmanifest">
+<link rel="apple-touch-icon" href="icons/okonomi.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Økonomi">
+<meta name="app-version" content="ea7e5b5f7adf">
+<script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
+</head>
+<body>
+<div class="wrap wide">
+  <div class="top">
+  <header>
+    <div class="spread" style="align-items:center">
+      <h1>Vores økonomi</h1>
+      <button class="btn btn-sm btn-ghost" id="btn-theme" type="button">Mørk tilstand</button>
+    </div>
+    <p class="lede">Faste betalinger, forbrug og hvad der er tilbage til næste løn.</p>
+  </header>
+
+  <nav class="tabs tabs-box tabs-nav" role="tablist" aria-label="Sektioner">
+    <button class="tab tab-active" role="tab" id="tab-overview" aria-controls="p-overview" aria-selected="true">Overblik</button>
+    <button class="tab" role="tab" id="tab-bills" aria-controls="p-bills" aria-selected="false" tabindex="-1">Faste</button>
+    <button class="tab" role="tab" id="tab-spend" aria-controls="p-spend" aria-selected="false" tabindex="-1">Forbrug</button>
+    <button class="tab" role="tab" id="tab-tx" aria-controls="p-tx" aria-selected="false" tabindex="-1">Posteringer</button>
+    <button class="tab" role="tab" id="tab-settings" aria-controls="p-settings" aria-selected="false" tabindex="-1">Indstillinger</button>
+  </nav>
+  </div>
+
+  <p class="sync-status" id="status" role="status" aria-live="polite"></p>
+
+  <section id="p-overview" role="tabpanel" aria-labelledby="tab-overview"></section>
+  <section id="p-bills" role="tabpanel" aria-labelledby="tab-bills" hidden></section>
+  <section id="p-spend" role="tabpanel" aria-labelledby="tab-spend" hidden></section>
+  <section id="p-tx" role="tabpanel" aria-labelledby="tab-tx" hidden>
+    <div class="searchbar">
+      <input class="input" id="tx-q" type="search" placeholder="Søg i posteringer" aria-label="Søg i posteringer">
+      <select class="select" id="tx-cat" aria-label="Kategori"></select>
+    </div>
+    <div id="tx-list"></div>
+  </section>
+  <section id="p-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+    <div class="settings" id="settings"></div>
+  </section>
+</div>
+
+<dialog id="dlg" class="modal modal-bottom sm:modal-middle" aria-labelledby="dlg-title">
+  <div class="modal-box" id="dlg-body"></div>
+  <form method="dialog" class="modal-backdrop"><button tabindex="-1">Luk</button></form>
+</dialog>
+<div class="toast toast-center toast-bottom z-50" role="status" aria-live="polite"><div class="alert" id="toast" hidden></div></div>
+<input type="file" id="file-import" accept="application/json,.json" hidden>
+
+<script>
+'use strict';
+/* ---------- Kategorier: navn og søgeord i posteringsteksten ---------- */
+const CATS = [
+  {id:'bolig', n:'Bolig', kw:['husleje','boligforening','boligselskab','realkredit','totalkredit','nykredit','dlr kredit','ejendomsskat','grundskyld','ejerforening','andelsbolig','fællesudgift','e/f ']},
+  {id:'forsyning', n:'El, vand og varme', kw:['ørsted','norlys','andel energi','ewii','energi','fjernvarme','forsyning','vandværk','varmeværk','nrgi','seas','radius','cerius','evida']},
+  {id:'dagligvarer', n:'Dagligvarer', kw:['netto','rema','føtex','foetex','bilka','lidl','meny','kvickly','superbrugsen','dagli','brugsen','coop','365discount','løvbjerg','spar ','irma','aldi','købmand','koebmand','kobmand','nemlig','fakta']},
+  {id:'transport', n:'Bil og transport', kw:['bmw','hyundai','evdk','motoropkrævning','motorafgift','ejerafgift','sixt','shell','circle k','q8','ok benzin','ok ben','ok plus','ok a.m.b.a','oil tank','oil!','biltema','dekra','ingo','uno-x','f24','dsb','rejsekort','midttrafik','movia','fynbus','sydtrafik','parkering','easypark','apcoa','parkzone','brobizz','storebælt','øresund','clever','spirii','monta','tesla','autoværksted','bilsyn','falck']},
+  {id:'forsikring', n:'Forsikring og fagforening', kw:['fagligt fælles forbund','a-kasse','fagforening','tryg','topdanmark','alm. brand','alm brand','codan','gjensidige','lb forsikring','købstædernes','gf forsikring','pfa','velliv','danica','forsikring']},
+  {id:'abonnement', n:'Abonnementer og telefon', kw:['netflix','spotify','viaplay','hbo','disney','apple.com','itunes','google','youtube','tv 2','tv2','telia','telenor','yousee','cbb','oister','stofa','waoo','lebara','eesy','fullrate','hiper','audible','storytel','mofibo','podimo','fitness world','fitness','sats','puregym','gym ']},
+  {id:'born', n:'Børn', kw:['institution','daginstitution','sfo','pasning','børnehave','vuggestue','dagpleje','fritidsklub','babysam','legetøj','fætter br']},
+  {id:'madude', n:'Restaurant og takeaway', kw:['just eat','wolt','mcdonald','burger king','sunset','cafe','café','restaurant','pizza','starbucks','espresso house','joe & the juice','7-eleven','bageri','bager ','sushi','kebab','grill','lagkagehuset','max burgers','ishus']},
+  {id:'shopping', n:'Tøj og indkøb', kw:['zalando','h&m','matas','normal','jysk','ikea','elgiganten','power','bauhaus','silvan','harald nyborg','amazon','temu','shein','coolshop','søstrene grene','flying tiger','sport24','intersport','magasin','proshop','komplett','boozt','imerco','xl-byg','stark','jem & fix','bog & idé','salling','arbejdstoej','arbejdstøj']},
+  {id:'sundhed', n:'Sundhed', kw:['apotek','læge','tandlæge','tandklinik','fysioterapi','kiropraktor','optik','synoptik','louis nielsen','sygeforsikring']},
+  {id:'fritid', n:'Fritid og ferie', kw:['biograf','nordisk film','kino','tivoli','legoland','zoo','billetlugen','ticketmaster','svømmehal','idræt','hotel','airbnb','booking.com','norwegian','ryanair','lufthavn','kiwi.com','emirates','brsslsair','brussels','easyjet','lufthansa','klm','wizz','eurowings']},
+  {id:'gaver', n:'Gaver', kw:['gavekort','interflora','blomster','florist','blomsterbutik']},
+  {id:'mobilepay', n:'MobilePay', kw:['mobilepay']},
+  {id:'overforsel', n:'Interne overførsler', kw:['overførsel','overført','opsparing','egen konto','budgetkonto','totalkonto','lønkonto','credit konto','revolut','oskarkonto']},
+  {id:'firma', n:'Udlæg for firmaet', kw:['jeudan']},
+  {id:'retur', n:'Købt og fået retur', kw:[]},
+  {id:'skat', n:'Skat', kw:['b-skat','restskat','skattestyrelsen','skatteforvaltning',' skat ']},
+  {id:'indkomst', n:'Indkomst', kw:['løn','lønoverførsel','børne- og ungeydelse','børneydelse','boligstøtte','udbetaling danmark','feriepenge','dagpenge','pension fra','pensionsudbetaling']},
+  {id:'andet', n:'Andet', kw:[]}
+];
+const CAT = Object.fromEntries(CATS.map(c => [c.id, c]));
+const NOT_SPEND = new Set(['indkomst', 'overforsel', 'skat', 'firma', 'retur']);
+const EVERY = {
+  month:{n:'Hver måned', m:1, f:1}, quarter:{n:'Hvert kvartal', m:3, f:1/3}, half:{n:'Hvert halve år', m:6, f:1/6},
+  year:{n:'Hvert år', m:12, f:1/12}, week:{n:'Hver uge', d:7, f:52/12}, '2weeks':{n:'Hver 14. dag', d:14, f:26/12},
+  once:{n:'Kun én gang', f:0}
+};
+
+/* ---------- Tilstand: alt gemmes kun i denne browser ---------- */
+const LS = 'okonomi.v1.';
+function load(k, d){ try { const v = localStorage.getItem(LS + k); const p = v ? JSON.parse(v) : null; return p ?? d; } catch (e) { return d; } }
+function save(k, v){ try { localStorage.setItem(LS + k, JSON.stringify(v)); } catch (e) { toast('Telefonen kunne ikke gemme data: ' + e.message); } }
+function drop(k){ try { localStorage.removeItem(LS + k); } catch (e) {} }
+let bills = load('bills', []);       // [{id, name, amount, kind:'ud'|'ind', every, start:'YYYY-MM-DD', cat, match, paid:{dato:true}}]
+let txs = load('tx', []);            // [{id, acc, date, amount (negativ = ud), text, pending, demo}]
+let rules = load('rules', {});       // {forretningsnøgle: kategori}
+let txCat = load('txCat', {});       // {posterings-id: kategori}
+let balances = load('balances', {}); // {konto-id: {amount, name, date}}
+let bank = load('bank', {});         // {worker, token, session:{id, validUntil, accounts:[...]}, lastSync}
+let spendMonth = null;
+let ignored = load('ignored', []);   // anslåede betalinger, I har sagt nej tak til
+let txBucket = load('txBucket', {});
+let txSpread = load('txSpread', {}); // {posterings-id: ['YYYY-MM', ...]} fordelt over flere måneder // {posterings-id: 'fast'|'lobende'|'engangs'} rettet af jer
+let plan = load('plan', {});         // {incomes:[{id,name,amount,from}], oneOff, budgets:{kategori: beløb}}
+let loans = load('loans', []);       // [{id, name, rest, rate, bidrag, ydelse, freq:'month'|'quarter', match}]
+
+/* ---------- Konti: nøgle efter kontonummer, egne navne, tæller med i saldoen ---------- */
+// bank.prefs = {kontonøgle: {name, count}}, bank.hidden = [kontonøgler]
+function accKey(a){ return a.key || a.iban || a.uid; }
+function accOf(k){ return ((bank.session && bank.session.accounts) || []).find(a => accKey(a) === k); }
+function accName(x){
+  const a = typeof x === 'string' ? accOf(x) : x, k = typeof x === 'string' ? x : x && accKey(x);
+  const p = bank.prefs && bank.prefs[k];
+  if (p && p.name) return p.name;
+  if (balances[k] && balances[k].name && !a) return balances[k].name; // eksempeldata
+  if (!a) return 'Konto';
+  // Jyske Bank sender kontohaverens navn som kontonavn, så vis hellere produkt og de sidste cifre
+  const tail = a.iban ? ' ··' + a.iban.slice(-4) : '';
+  return (a.product && a.product !== a.holder ? a.product : 'Konto') + tail;
+}
+function counts(k){ return !(bank.prefs && bank.prefs[k] && bank.prefs[k].count === false); }
+// Fra første udgave: konti og posteringer var nøglet efter Enable Bankings uid, som skifter ved fornyelse
+function dedupePending(){
+  const seen = new Set(), before = txs.length;
+  txs = txs.filter(t => {
+    if (!t.pending) return true;
+    const k = t.acc + '|' + t.date + '|' + t.amount + '|' + t.text;
+    if (seen.has(k)) return false;
+    seen.add(k); return true;
+  });
+  if (txs.length !== before) save('tx', txs);
+}
+function migrateAccounts(){
+  const s = bank.session; if (!s) return;
+  let changed = false;
+  for (const a of s.accounts) {
+    if (!a.key) { a.key = a.iban || a.uid; changed = true; }
+    if (a.holder == null) { a.holder = a.name || ''; a.product = a.product || ''; delete a.name; changed = true; }
+    if (a.key === a.uid) continue;
+    if (balances[a.uid]) { balances[a.key] = {amount: balances[a.uid].amount, date: balances[a.uid].date}; delete balances[a.uid]; changed = true; }
+    for (const t of txs) if (t.acc === a.uid) {
+      const id = a.key + t.id.slice(a.uid.length);
+      if (txCat[t.id]) { txCat[id] = txCat[t.id]; delete txCat[t.id]; }
+      t.id = id; t.acc = a.key; changed = true;
+    }
+  }
+  if (changed) { save('bank', bank); save('balances', balances); save('tx', txs); save('txCat', txCat); }
+}
+function openAccount(k){
+  const a = accOf(k); if (!a) return;
+  const p = (bank.prefs && bank.prefs[k]) || {};
+  const n = txs.filter(t => t.acc === k).length;
+  openDlg(`
+    <h2 id="dlg-title">${esc(accName(a))}</h2>
+    <p class="meta">${esc(a.iban || '')}${a.holder ? ' · ' + esc(a.holder) : ''} · ${n} posteringer</p>
+    <form class="form" id="acc-form" style="margin-top:12px">
+      <fieldset class="fieldset full"><legend class="fieldset-legend">Navn</legend>
+        <input class="input w-full" name="name" value="${esc(p.name || '')}" placeholder="${esc(accName(Object.assign({}, a, {key: '\u0000'})))}"></fieldset>
+      <label class="label full text-base-content" style="white-space:normal"><input type="checkbox" class="checkbox checkbox-primary" name="count" ${counts(k) ? 'checked' : ''}> Tæl med i "På kontoen" og "Kan bruges pr. dag"</label>
+      <p class="meta full">Slå fra for opsparing, kredit og konti, I ikke bruger til den daglige økonomi. Forbruget fra kontoen tæller stadig med.</p>
+      <label class="label full text-base-content" style="white-space:normal"><input type="checkbox" class="checkbox checkbox-primary" name="buffer" ${p.buffer ? 'checked' : ''}> Opsparing og buffer</label>
+      <div class="full row">
+        <button class="btn btn-primary" type="submit">Gem</button>
+        <button class="btn btn-ghost" type="button" data-close>Annuller</button>
+        <button class="btn btn-ghost text-error" type="button" data-hide-acc="${esc(k)}" style="margin-left:auto">Skjul konto</button>
+      </div>
+    </form>`, 'input[name="name"]');
+  $('#acc-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    bank.prefs = bank.prefs || {};
+    bank.prefs[k] = {name: String(f.get('name')).trim(), count: !!f.get('count'), buffer: !!f.get('buffer')};
+    save('bank', bank); dlg.close(); renderAll(); toast('Kontoen er gemt');
+  });
+}
+function openAccOcc(k){
+  const payday = nextPayday(), t0 = today();
+  const end = payday ? addDays(payday, -1) : new Date(t0.getFullYear(), t0.getMonth() + 1, 0);
+  const list = allOccurrences(addDays(t0, -10), end).filter(o => o.st.s !== 'paid' && billAcc(o.b) === k);
+  openDlg(`
+    <h2 id="dlg-title">${esc(accName(k))}</h2>
+    <p class="meta">Faste betalinger ${payday ? 'til løn ' + esc(fmtDay(payday)) : 'resten af måneden'}${balances[k] ? ' · saldo ' + kr(Number(balances[k].amount), true) : ''}</p>
+    <ul class="rows" style="margin-top:8px">${list.map(o => occRow(o, true)).join('') || '<li><p class="empty">Ingen.</p></li>'}</ul>
+    <div class="row" style="margin-top:12px"><button class="btn" type="button" data-close>Luk</button></div>`, 'button');
+}
+function hideAccount(k){
+  if (!confirm(`Skjul ${accName(k)}? Den hentes ikke længere, og dens posteringer fjernes fra appen. Den forbliver skjult, også når forbindelsen fornyes.`)) return;
+  bank.hidden = [...new Set([...(bank.hidden || []), k])];
+  if (bank.session) bank.session.accounts = bank.session.accounts.filter(a => accKey(a) !== k);
+  delete balances[k];
+  txs = txs.filter(t => t.acc !== k);
+  save('bank', bank); save('balances', balances); save('tx', txs);
+  dlg.close(); renderAll(); toast('Kontoen er skjult');
+}
+
+/* ---------- Hjælpere ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function kr(n, dec){
+  const v = Math.abs(n), d = dec && v % 1 ? 2 : 0;
+  return (n < 0 ? '−' : '') + v.toLocaleString('da-DK', {minimumFractionDigits:d, maximumFractionDigits:d}) + ' kr';
+}
+function signed(n){ return (n > 0 ? '+' : '') + kr(n, true); }
+function iso(d){ const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000); return z.toISOString().slice(0, 10); }
+function parseISO(s){ const [y, m, d] = String(s).split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1); }
+function addDays(d, n){ const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+function addMonths(d, n){
+  const day = d.getDate(), x = new Date(d.getFullYear(), d.getMonth() + n, 1);
+  x.setDate(Math.min(day, new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate()));
+  return x;
+}
+function today(){ const t = new Date(); t.setHours(0, 0, 0, 0); return t; }
+function daysBetween(a, b){ return Math.round((b - a) / 86400000); }
+const fmtDay = d => d.toLocaleDateString('da-DK', {day:'numeric', month:'short'}).replace('.', '').replace(/\.$/, '');
+const fmtLong = d => d.toLocaleDateString('da-DK', {weekday:'long', day:'numeric', month:'long'});
+const monthName = (key, year) => { const d = parseISO(key + '-01'); return d.toLocaleDateString('da-DK', year ? {month:'long', year:'numeric'} : {month:'long'}); };
+const monthKey = d => iso(d).slice(0, 7);
+function shiftMonth(key, n){ return monthKey(addMonths(parseISO(key + '-01'), n)); }
+function randomId(n = 24){ const a = new Uint8Array(n); crypto.getRandomValues(a); return [...a].map(b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join(''); }
+function hash(s){ let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => { t.hidden = true; }, 2600); }
+function setStatus(msg, err){ const s = $('#status'); s.textContent = msg || ''; s.classList.toggle('err', !!err); }
+function cap(s){ return s ? s[0].toUpperCase() + s.slice(1) : s; }
+
+/* ---------- Kategorisering ---------- */
+// Samme forretning skal give samme nøgle, uanset kortnummer, dato og terminal
+function merchantKey(text){
+  return String(text).toLowerCase()
+    .replace(/^(vc|vd|bs|mc|dk|vi)\s+/, ' ') // Jyske Banks koder for kort og Betalingsservice
+    // Referencer som "P2F3A4B5C6" skifter fra gang til gang: fjern ord med to eller flere cifre
+    .split(/\s+/).filter(w => w === '365discount' || (w.match(/\d/g) || []).length < 2).join(' ')
+    .replace(/\b(dankort-nota|visa\/dankort|visa-køb|dankort|visa|mastercard|mc\/|nota|køb|betalingsservice|bs-betaling|pbs|overførsel fra|overførsel til)\b/g, ' ')
+    .replace(/[0-9]+/g, ' ').replace(/[^a-zæøå&. -]+/g, ' ').replace(/\s+/g, ' ').trim()
+    .split(' ').slice(0, 3).join(' ');
+}
+function kwCat(text, ids){
+  const t = ' ' + text.toLowerCase() + ' ';
+  for (const c of CATS) if ((!ids || ids.includes(c.id)) && c.kw.some(k => t.includes(k))) return c.id;
+  return null;
+}
+const SPEND_IDS = CATS.filter(c => !NOT_SPEND.has(c.id) && c.id !== 'andet').map(c => c.id);
+// Penge flyttet mellem jeres egne konti: samme beløb ud af én konto og ind på en anden inden for 3 dage.
+// Ellers tæller de både som forbrug og som indkomst.
+let internalCache = {key: '', ids: new Set(), refunds: new Set()};
+function internalIds(){
+  const key = txs.length + '|' + (bank.lastSync || '') + '|' + (txs[0] && txs[0].id);
+  if (internalCache.key === key) return internalCache.ids;
+  const ids = new Set(), ins = {};
+  for (const t of txs) if (t.amount > 0) (ins[Math.round(t.amount * 100)] ||= []).push(t);
+  for (const t of txs) {
+    if (t.amount >= 0) continue;
+    const d = parseISO(t.date);
+    const m = (ins[Math.round(-t.amount * 100)] || []).find(p => p.acc !== t.acc && !ids.has(p.id) && Math.abs(daysBetween(d, parseISO(p.date))) <= 3);
+    if (m) { ids.add(t.id); ids.add(m.id); }
+  }
+  // Køb, der kommer retur: samme sted, samme beløb, senest 90 dage efter (fx et depositum)
+  const refunds = new Set();
+  for (const t of txs) {
+    if (t.amount >= 0 || ids.has(t.id)) continue;
+    const d = parseISO(t.date), k = merchantKey(t.text);
+    if (k.length < 3) continue;
+    const m = (ins[Math.round(-t.amount * 100)] || []).find(p => !ids.has(p.id) && !refunds.has(p.id) && merchantKey(p.text) === k && daysBetween(d, parseISO(p.date)) >= 0 && daysBetween(d, parseISO(p.date)) <= 90);
+    if (m) { refunds.add(t.id); refunds.add(m.id); }
+  }
+  internalCache = {key, ids, refunds};
+  return ids;
+}
+function catOf(t){
+  if (txCat[t.id]) return txCat[t.id];
+  if (internalIds().has(t.id)) return 'overforsel';
+  if (internalCache.refunds.has(t.id)) return 'retur';
+  const r = rules[merchantKey(t.text)]; if (r) return r;
+  // "Lønoverførsel" indeholder "overførsel", så indkomst tjekkes først
+  const firm = kwCat(t.text, ['firma']); if (firm) return firm;
+  if (t.amount > 0) return kwCat(t.text, ['indkomst']) || kwCat(t.text, ['skat']) || kwCat(t.text, ['overforsel']) || kwCat(t.text, SPEND_IDS) || 'indkomst';
+  return kwCat(t.text, ['skat']) || kwCat(t.text, SPEND_IDS.concat('overforsel')) || 'andet';
+}
+
+/* ---------- Faste betalinger ---------- */
+function stepDate(b, i){
+  const s = parseISO(b.start), e = EVERY[b.every] || EVERY.month;
+  return e.d ? addDays(s, e.d * i) : addMonths(s, e.m * i);
+}
+function occurrences(b, from, to){
+  const out = [];
+  if (b.every === 'once') { const d = parseISO(b.start); if (d >= from && d <= to) out.push(d); return out; }
+  for (let i = 0; i < 2000; i++) { const d = stepDate(b, i); if (d > to) break; if (d >= from) out.push(d); }
+  return out;
+}
+function matchTx(b, d){
+  const key = (b.match || b.name).toLowerCase().trim(); if (!key) return null;
+  const sign = b.kind === 'ind' ? 1 : -1, lo = iso(addDays(d, -7)), hi = iso(addDays(d, 7));
+  return txs.find(t => Math.sign(t.amount) === sign && t.date >= lo && t.date <= hi &&
+    (t.text.toLowerCase().includes(key) || merchantKey(t.text) === key) && Math.abs(Math.abs(t.amount) - b.amount) <= Math.max(50, b.amount * 0.2)) || null;
+}
+// paid = set i banken eller markeret, due = kommer, late = burde være gået, men ses ikke i banken endnu
+function occStatus(b, d){
+  const k = iso(d);
+  if (b.paid && b.paid[k]) return {s:'paid', manual:true};
+  const t = txs.length ? matchTx(b, d) : null;
+  if (t) return t.date > iso(today()) ? {s:'planned', tx:t} : {s:'paid', tx:t};
+  const t0 = today();
+  if (d >= t0) return {s:'due'};
+  if (txs.length && daysBetween(d, t0) <= 10) return {s:'late'};
+  return {s:'paid', assumed:true};
+}
+// Anslåede betalinger: det, der går igen i banken, men som I ikke selv har lagt ind som faste betalinger
+let autoCache = {key: '', list: []};
+function autoBills(){
+  const key = txs.length + '|' + (bank.lastSync || '') + '|' + bills.length + '|' + ignored.length + '|' + Object.keys(rules).length;
+  if (autoCache.key !== key) {
+    const list = suggestions().filter(s => !ignored.includes(s.match + '|' + s.kind))
+      .map(s => Object.assign({}, s, {id: 'auto:' + s.match + '|' + s.kind, auto: true, paid: {}}));
+    autoCache = {key, list};
+  }
+  return autoCache.list;
+}
+function allBills(){ return bills.concat(autoBills()); }
+// Hvilken konto betalingen trækkes fra: valgt af jer, ellers den konto den sidst blev set på i banken
+function accountKeys(){ return bank.session ? bank.session.accounts.map(accKey) : [...new Set(txs.map(t => t.acc).filter(Boolean))]; }
+const billAccCache = new Map();
+function billAcc(b){
+  if (b.acc && b.acc !== 'auto') return b.acc;
+  const ck = b.id + '|' + txs.length;
+  if (billAccCache.has(ck)) return billAccCache.get(ck);
+  const key = (b.match || b.name).toLowerCase().trim(), sign = b.kind === 'ind' ? 1 : -1;
+  let best = null;
+  for (const t of txs) if (Math.sign(t.amount) === sign && (t.text.toLowerCase().includes(key) || merchantKey(t.text) === key) && (!best || t.date > best.date)) best = t;
+  const acc = best ? best.acc : null;
+  billAccCache.set(ck, acc);
+  return acc;
+}
+function findBill(id){ return allBills().find(x => x.id === id); }
+function allOccurrences(from, to){
+  const out = [];
+  for (const b of allBills()) for (const d of occurrences(b, from, to)) {
+    const st = occStatus(b, d);
+    if (b.auto && st.s !== 'due' && st.s !== 'planned') continue; // anslåede vises kun fremad
+    out.push({b, d, st});
+  }
+  // Planlagte betalinger fra banken (fx Betalingsservice meldt omkring den 25.), som ingen fast eller anslået betaling dækker
+  const used = new Set(out.filter(o => o.st.tx).map(o => o.st.tx.id)), t0 = iso(today()), lo = iso(from), hi = iso(to);
+  for (const t of txs) {
+    if (t.date <= t0 || t.date < lo || t.date > hi || used.has(t.id)) continue;
+    const c = catOf(t); if (c === 'overforsel' || c === 'firma' || c === 'retur') continue;
+    out.push({b: {id: 'tx:' + t.id, name: shortName(t.text), amount: Math.abs(t.amount), kind: t.amount > 0 ? 'ind' : 'ud', cat: c, acc: t.acc, every: 'once', start: t.date, planned: true},
+      d: parseISO(t.date), st: {s: 'planned', tx: t}});
+  }
+  return out.sort((x, y) => x.d - y.d || x.b.name.localeCompare(y.b.name, 'da'));
+}
+function monthlyOf(kind, list = bills){ return list.filter(b => b.kind === kind).reduce((s, b) => s + b.amount * (EVERY[b.every] || EVERY.month).f, 0); }
+/* ---------- Danske bankdage: weekender, helligdage og bankernes lukkedage ---------- */
+function easter(y){
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(y, mo - 1, da);
+}
+const holidayCache = {};
+function bankHolidays(y){
+  if (holidayCache[y]) return holidayCache[y];
+  const e = easter(y), set = new Set([-3, -2, 1, 39, 40, 50].map(n => iso(addDays(e, n)))); // skærtorsdag, langfredag, 2. påskedag, Kr. himmelfart og dagen efter, 2. pinsedag
+  ['01-01', '06-05', '12-24', '12-25', '12-26', '12-31'].forEach(md => set.add(y + '-' + md));
+  return (holidayCache[y] = set);
+}
+function isBankDay(d){ const w = d.getDay(); return w !== 0 && w !== 6 && !bankHolidays(d.getFullYear()).has(iso(d)); }
+function lastBankDay(y, m){ let d = new Date(y, m + 1, 0); while (!isBankDay(d)) d = addDays(d, -1); return d; }
+// Næste udbetaling af en indkomst: "last" = sidste bankdag, et tal = den dag (rykkes frem til bankdag)
+function payDates(inc, from, to){
+  const out = [];
+  for (let d = new Date(from.getFullYear(), from.getMonth(), 1); d <= to; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) {
+    let p;
+    if (inc.pay === 'last') p = lastBankDay(d.getFullYear(), d.getMonth());
+    else { const n = Number(inc.pay); if (!n) continue; p = new Date(d.getFullYear(), d.getMonth(), Math.min(n, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); while (!isBankDay(p)) p = addDays(p, -1); }
+    if (p >= from && p <= to && (!inc.from || monthKey(p) >= inc.from)) out.push(p);
+  }
+  return out;
+}
+function nextPayday(){
+  const t0 = today(), to = addDays(t0, 62);
+  // Lønningsdag: løn, I har skrevet ind med en udbetalingsdag. Ellers faste indtægter og anslåede betalinger, der hedder noget med løn
+  const mk = monthKey(t0);
+  const manual = (plan.incomes || []).filter(i => i.pay).flatMap(i => payDates(i, addDays(t0, 1), to)).sort((a, b) => a - b);
+  if (manual.length) return manual[0];
+  const pays = allBills().filter(b => b.kind === 'ind' && /løn/i.test(b.name))
+    .flatMap(b => occurrences(b, addDays(t0, 1), to)).sort((a, b) => a - b);
+  return pays[0] || null;
+}
+
+/* ---------- Forbrug ---------- */
+// Tre spande: faste udgifter (bolig, forsikring, aftaler), løbende forbrug og engangsudgifter (store, sjældne køb)
+const FIXED_CATS = new Set(['bolig', 'forsyning', 'forsikring', 'abonnement', 'born']);
+const BUCKETS = {fast: 'Faste udgifter', lobende: 'Løbende forbrug', engangs: 'Engangsudgifter'};
+let fixedKeyCache = {key: '', keys: []};
+function fixedKeys(){
+  const key = autoCache.key + '|' + bills.length;
+  if (fixedKeyCache.key !== key) fixedKeyCache = {key, keys: allBills().filter(b => b.kind !== 'ind').map(b => (b.match || b.name).toLowerCase().trim()).filter(Boolean)};
+  return fixedKeyCache.keys;
+}
+function bucketOf(t){
+  if (txBucket[t.id]) return txBucket[t.id];
+  const c = catOf(t);
+  if (FIXED_CATS.has(c)) return 'fast';
+  const mk = merchantKey(t.text), tl = t.text.toLowerCase();
+  if (fixedKeys().some(k => mk === k || tl.includes(k))) return 'fast';
+  if (Math.abs(t.amount) >= (plan.oneOff || 5000)) return 'engangs';
+  return 'lobende';
+}
+let spendCache = {key: '', map: new Map()};
+function spendByCat(prefix, maxDay){
+  const key = [txs.length, bank.lastSync, Object.keys(rules).length, JSON.stringify(rules).length, JSON.stringify(txCat).length, JSON.stringify(txBucket).length, JSON.stringify(txSpread).length, bills.length, ignored.length, plan.oneOff].join('|');
+  if (spendCache.key !== key) spendCache = {key, map: new Map()};
+  const ck = prefix + '|' + (maxDay || '');
+  if (!spendCache.map.has(ck)) spendCache.map.set(ck, spendByCatRaw(prefix, maxDay));
+  return spendCache.map.get(ck);
+}
+function spendByCatRaw(prefix, maxDay){
+  const out = {}, run = {}, buckets = {fast: 0, lobende: 0, engangs: 0}; let income = 0, tax = 0;
+  const t0 = iso(today());
+  for (const t of txs) {
+    if (t.date > t0) continue; // planlagt, ikke trukket endnu
+    // Fordelt over flere måneder (fx skat for et kvartal): en lige stor del i hver måned
+    const spread = txSpread[t.id];
+    let amt = t.amount;
+    if (spread && spread.length) { if (!spread.includes(prefix)) continue; amt = t.amount / spread.length; }
+    else {
+      if (!t.date.startsWith(prefix)) continue;
+      if (maxDay && Number(t.date.slice(8, 10)) > maxDay) continue;
+    }
+    const c = catOf(t);
+    if (c === 'overforsel' || c === 'firma' || c === 'retur') continue;
+    if (c === 'indkomst') { income += amt; continue; }
+    if (c === 'skat') { tax -= amt; continue; }
+    if (t.amount >= (plan.oneOff || 5000) && !txCat[t.id]) { income += amt; continue; } // fx pension eller forsikringsudbetaling
+    out[c] = (out[c] || 0) - amt;
+    const b = bucketOf(t); buckets[b] -= amt;
+    if (b !== 'engangs') run[c] = (run[c] || 0) - amt;
+  }
+  const total = Object.values(out).reduce((s, v) => s + v, 0);
+  return {cats: out, run, total, income, tax, net: income - tax, buckets};
+}
+
+/* ---------- Visning: overblik ---------- */
+function statBox(title, value, desc){
+  return `<div class="stat"><div class="stat-title">${esc(title)}</div><div class="stat-value">${value}</div>${desc ? `<div class="stat-desc">${desc}</div>` : ''}</div>`;
+}
+function occAmt(o){ return o.st.s === 'planned' && o.st.tx ? Math.abs(o.st.tx.amount) : o.b.amount; }
+function occRow(o, withWhen){
+  const st = o.st.s, out = o.b.kind !== 'ind', amt = occAmt(o);
+  const label = st === 'paid' ? (o.st.assumed ? '' : 'Betalt') : st === 'late' ? 'Ikke set i banken endnu' : st === 'planned' ? 'Planlagt i banken' : o.b.auto ? 'Anslået' : 'Forventet';
+  return `<li><button class="rowbtn line" type="button" data-occ="${esc(o.b.id)}|${iso(o.d)}">
+    ${withWhen ? `<span class="when">${esc(fmtDay(o.d))}</span>` : ''}
+    <span class="main"><span class="name">${esc(o.b.name)}</span><span class="meta">${esc(CAT[o.b.cat]?.n || 'Andet')}${billAcc(o.b) && accountKeys().length > 1 ? ' · ' + esc(accName(billAcc(o.b))) : ''}</span></span>
+    <span class="amount"><span class="${out ? '' : 'pos'}">${out ? kr(-amt, true) : '+' + kr(amt, true)}</span>${label ? `<span class="meta ${st === 'late' ? 'late' : ''}">${label}</span>` : ''}</span>
+  </button></li>`;
+}
+function renderOverview(){
+  const el = $('#p-overview'), t0 = today();
+  const counted = Object.keys(balances).filter(counts);
+  const hasBal = counted.length > 0;
+  const bal = counted.reduce((s, k) => s + Number(balances[k].amount || 0), 0);
+  // Regnes til månedens udgang, med den løn, der kommer ind på kontiene inden da
+  const payday = nextPayday();
+  const end = new Date(t0.getFullYear(), t0.getMonth() + 1, 0);
+  const pending = allOccurrences(addDays(t0, -10), end).filter(o => o.st.s !== 'paid');
+  const salaries = (plan.incomes || []).filter(i => i.pay).flatMap(i => payDates(i, addDays(t0, 1), end).map(d => ({i, d})))
+    .map(({i, d}) => ({name: i.name, d, amount: Number(expectedIncomeFor(i, monthKey(d)))})).filter(x => x.amount > 0);
+  const salSum = salaries.reduce((s, x) => s + x.amount, 0);
+  const outSum = pending.filter(o => o.b.kind !== 'ind').reduce((s, o) => s + occAmt(o), 0);
+  const inSum = pending.filter(o => o.b.kind === 'ind').reduce((s, o) => s + occAmt(o), 0) + salSum;
+  const days = Math.max(1, daysBetween(t0, end) + 1);
+  const mk = monthKey(t0), sp = spendByCat(mk), prev = spendByCat(shiftMonth(mk, -1), t0.getDate());
+
+  let html = '';
+  if (!bills.length && !txs.length) {
+    html += `<div class="panel"><p class="empty" style="color:inherit">Kom i gang ved at forbinde Jyske Bank under Indstillinger, eller tilføj jeres faste betalinger selv.</p>
+      <div class="row" style="padding:0 0 14px"><button class="btn btn-primary" type="button" data-go="tab-settings">Forbind banken</button>
+      <button class="btn" type="button" data-act="new-bill">Tilføj fast betaling</button>
+      <button class="btn btn-ghost" type="button" data-act="demo-on">Prøv med eksempeldata</button></div></div>`;
+    el.innerHTML = html; return;
+  }
+  const untilTxt = `når ${monthName(mk)} slutter`;
+  if (hasBal) {
+    const left = bal + inSum - outSum;
+    const tyK = txs.length ? typical() : null, incK = txs.length ? expectedIncome(mk).amount : 0;
+    const salTxt = salaries.length ? `Med ${salaries.map(x => `${esc(x.name)} ${kr(x.amount)} ${esc(fmtDay(x.d))}`).join(' og ')}, efter ${kr(outSum)} i betalinger`
+      : `Efter ${kr(outSum)} i betalinger. Sæt lønningsdag under Indstillinger, så lønnen tælles med`;
+    html += `<div class="sec sec-kpi"><div class="stats stats-horizontal bg-base-100 border border-base-300">
+      ${statBox('Tilbage ' + untilTxt, `<span class="${left < 0 ? 'late' : ''}">${kr(left)}</span>`, salTxt).replace('class="stat"', 'class="stat kpi-hero"')}
+      ${statBox('På kontoen', kr(bal), counted.length > 1 ? `${counted.length} konti` : esc(accName(counted[0])))}
+      ${statBox('Kan bruges pr. dag', `<span class="${left < 0 ? 'late' : ''}">${kr(Math.max(0, left) / days)}</span>`, `${days} ${days === 1 ? 'dag' : 'dage'}, til ${esc(monthName(mk))} slutter`)}
+      ${tyK ? statBox('Overskud før engangsudgifter', `<span class="${incK - tyK.fast - tyK.lobende < 0 ? 'late' : 'pos'}">${kr(incK - tyK.fast - tyK.lobende)}</span>`, 'Typisk pr. måned').replace('class="stat"', 'class="stat kpi-x"') : ''}
+      ${tyK ? statBox('Løbende forbrug i ' + monthName(mk), kr(Math.max(0, sp.buckets.lobende)), 'Normalt ' + kr(tyK.lobende) + ' pr. måned').replace('class="stat"', 'class="stat kpi-x"') : ''}
+    </div></div>`;
+  } else {
+    const mo = monthlyOf('ud'), mi = monthlyOf('ind');
+    html += `<div class="sec sec-kpi"><div class="stats stats-horizontal bg-base-100 border border-base-300">
+      ${statBox('Faste udgifter pr. måned', kr(mo), `${bills.filter(b => b.kind !== 'ind').length} faste betalinger`)}
+      ${statBox('Faste indtægter pr. måned', kr(mi), '')}
+      ${statBox('Tilbage pr. måned', `<span class="${mi - mo < 0 ? 'late' : ''}">${kr(mi - mo)}</span>`, 'Før forbrug')}
+    </div></div>`;
+  }
+
+  if (txs.length) html += sec('month', dashMonth(mk, sp, prev)) + sec('raad', dashRaaderum()) + sec('trend', dashTrend()) + sec('split', dashSplit()) + sec('flow', dashFlow()) + sec('rate', dashRate()) + sec('buffer', dashBuffer());
+
+  const soon = allOccurrences(addDays(t0, -10), addDays(t0, 30)).filter(o => o.st.s !== 'paid');
+  html += sec('soon', `<h2>Kommende betalinger</h2><div class="panel"><ul class="rows">${
+    soon.length ? soon.slice(0, 8).map(o => occRow(o, true)).join('') : '<li><p class="empty">Ingen faste betalinger de næste 30 dage.</p></li>'
+  }</ul>${soon.length > 8 ? `<div style="padding:4px 0 12px"><button class="btn btn-sm btn-ghost" type="button" data-go="tab-bills">Se alle ${soon.length}</button></div>` : ''}</div>`);
+
+  // Pr. konto: hvad der skal trækkes inden løn, og om saldoen rækker
+  const keys = accountKeys();
+  let accHtml = '';
+  if (keys.length > 1) {
+    const per = {};
+    for (const o of pending) { const k = billAcc(o.b); if (k) per[k] = (per[k] || 0) + (o.b.kind === 'ind' ? occAmt(o) : -occAmt(o)); }
+    const rows = keys.filter(k => per[k]).map(k => {
+      const bal = balances[k] ? Number(balances[k].amount) : null, after = bal != null ? bal + per[k] : null;
+      return `<li><button class="rowbtn line" type="button" data-acc-occ="${esc(k)}">
+        <span class="main"><span class="name">${esc(accName(k))}</span><span class="meta">${per[k] < 0 ? 'Skal trækkes ' + kr(-per[k]) : 'Ind ' + kr(per[k])}${bal != null ? ' · saldo ' + kr(bal) : ''}</span></span>
+        <span class="amount">${after != null ? `<span class="${after < 0 ? 'late' : ''}">${kr(after)}</span><span class="meta">${after < 0 ? 'Mangler dækning' : 'Bagefter'}</span>` : ''}</span></button></li>`;
+    });
+    if (rows.length) accHtml = sec('acc', `<h2>Pr. konto ${esc(untilTxt)}</h2><div class="panel"><ul class="rows">${rows.join('')}</ul></div>`);
+  }
+
+  if (txs.length) html += sec('where', dashWhere()) + sec('bal', dashBalance()) + sec('ins', dashInsights()) + sec('heat', dashHeat());
+  html += accHtml;
+  if (txs.length || loans.length) html += sec('loans', dashLoans());
+  el.innerHTML = `<div class="dash">${html}</div>`;
+  wireBalance();
+}
+
+/* ---------- Dashboard: råderum, hvor pengene går, udvikling, indsigter, lån ---------- */
+// Forbrug i indeværende måned: alle kategorier, hvor meget og hvor mange posteringer, mod en normal måned
+function dashMonth(mk, sp, prev){
+  const budgets = plan.budgets || {}, t0 = iso(today());
+  const prevs = [1, 2, 3].map(n => shiftMonth(mk, -n)).filter(k => txs.some(t => t.date.startsWith(k))).map(k => spendByCat(k));
+  const normal = c => prevs.length ? prevs.reduce((s, p) => s + (p.cats[c] || 0), 0) / prevs.length : null;
+  const count = {};
+  for (const t of txs) if (t.date.startsWith(mk) && t.date <= t0 && t.amount < 0 && !txSpread[t.id]) { const c = catOf(t); count[c] = (count[c] || 0) + 1; }
+  const cats = Object.entries(sp.cats).filter(([, v]) => v >= 1).sort((a, b) => b[1] - a[1]);
+  const max = Math.max(1, ...cats.map(([c, v]) => Math.max(v, budgets[c] || 0)));
+  const note = (c, v) => {
+    const n = count[c] || 0, a = normal(c);
+    return [n ? `${n} ${n === 1 ? 'postering' : 'posteringer'}` : '', budgetNote(c, v), a != null ? 'normalt ' + kr(a) : ''].filter(Boolean).join(' · ');
+  };
+  return `<h2>Forbrug i ${esc(monthName(mk))}</h2>
+    <div class="panel-head" style="padding-top:0"><span class="serif">${kr(sp.total)}</span><span class="meta">trukket indtil nu · samme tid i ${esc(monthName(shiftMonth(mk, -1)))}: ${kr(prev.total)}</span></div>
+    <p class="meta" style="margin:0 0 4px">Heraf faste betalinger ${kr(Math.max(0, sp.buckets.fast))}, løbende forbrug ${kr(Math.max(0, sp.buckets.lobende))}${sp.buckets.engangs > 0 ? ' og engangsudgifter ' + kr(sp.buckets.engangs) : ''}. Betalinger, der først trækkes senere i måneden, er ikke med.</p>
+    <ul class="rows rows-2">${cats.map(([c, v]) => catRow(c, v, max, mk, cap(note(c, v)))).join('') || '<li><p class="empty">Intet forbrug endnu.</p></li>'}</ul>
+    <div style="padding:4px 0 12px"><button class="btn btn-sm btn-ghost" type="button" data-go="tab-spend">${Object.keys(budgets).length ? 'Ret budgetter og se alt forbrug' : 'Se alt forbrug og sæt budgetter'}</button></div>`;
+}
+function sec(name, inner){ return inner ? `<div class="sec sec-${name}">${inner}</div>` : ''; }
+function pastMonths(n){ const cur = monthKey(today()), out = []; for (let i = n; i >= 1; i--) out.push(shiftMonth(cur, -i)); return out; }
+function withData(ms){ return ms.filter(m => txs.some(t => t.date.startsWith(m))); }
+function avgOf(list, f){ return list.length ? list.reduce((s, x) => s + f(x), 0) / list.length : 0; }
+function pct(a, b){ return b > 0 ? Math.round(100 * a / b) + ' %' : ''; }
+// Jeres indkomst efter skat: det I selv har skrevet, ellers medianen af de seneste 6 måneder i banken
+// Beløbet for én indkomst i en måned, men kun hvis det er den gældende for navnet (en nyere med samme navn erstatter den)
+function expectedIncomeFor(inc, mk){
+  const name = (inc.name || '').trim().toLowerCase();
+  const same = (plan.incomes || []).filter(i => (i.name || '').trim().toLowerCase() === name && (!i.from || i.from <= mk));
+  const win = same.reduce((w, i) => !w || (i.from || '') >= (w.from || '') ? i : w, null);
+  return win === inc ? Number(inc.amount || 0) : 0;
+}
+function expectedIncome(mk){
+  // Samme navn: den nyeste, der er startet, erstatter de ældre (fx "Kims løn" fra januar 2027)
+  const byName = {};
+  for (const i of (plan.incomes || []).filter(i => !i.from || i.from <= mk)) {
+    const k = (i.name || '').trim().toLowerCase() || i.id;
+    if (!byName[k] || (i.from || '') >= (byName[k].from || '')) byName[k] = i;
+  }
+  const inc = Object.values(byName);
+  if (inc.length) return {amount: inc.reduce((s, i) => s + Number(i.amount || 0), 0), manual: true};
+  const vals = withData(pastMonths(6)).map(m => spendByCat(m).net).sort((a, b) => a - b);
+  return {amount: vals.length ? vals[Math.floor(vals.length / 2)] : 0, manual: false};
+}
+function typical(){
+  const ms3 = withData(pastMonths(3)), ms12 = withData(pastMonths(12));
+  const s3 = ms3.map(m => spendByCat(m)), s12 = ms12.map(m => spendByCat(m));
+  return {
+    fast: avgOf(s12, s => Math.max(0, s.buckets.fast)) + newFixed(ms12), lobende: avgOf(s3, s => Math.max(0, s.buckets.lobende)),
+    engangs: avgOf(s12, s => Math.max(0, s.buckets.engangs)), months3: ms3.length, months12: ms12.length
+  };
+}
+// Nye faste udgifter (fx en billånsydelse fra januar), som ikke har været betalt et helt år endnu:
+// det, der mangler i historikken, lægges til, så råderummet regner med den fulde ydelse
+function newFixed(ms12){
+  if (!ms12.length) return 0;
+  const from = ms12[0] + '-01';
+  let add = 0;
+  for (const b of bills.filter(b => b.kind !== 'ind' && b.every !== 'once')) {
+    const expected = (EVERY[b.every] || EVERY.month).f * ms12.length;
+    const key = (b.match || b.name).toLowerCase().trim();
+    // Betalinger i historikken med cirka samme beløb (en førstegangsydelse tæller ikke)
+    const seen = txs.filter(t => t.date >= from && t.amount < 0 && (t.text.toLowerCase().includes(key) || merchantKey(t.text) === key)
+      && Math.abs(-t.amount - b.amount) <= Math.max(50, b.amount * 0.2)).length;
+    if (seen >= expected * 0.75) continue; // har kørt længe nok til at være med i gennemsnittet
+    add += (expected - seen) * b.amount / ms12.length;
+  }
+  return add;
+}
+function loanCalc(l){
+  const r = (Number(l.rate || 0) + Number(l.bidrag || 0)) / 100 / 12;
+  const pay = l.freq === 'quarter' ? Number(l.ydelse || 0) / 3 : Number(l.ydelse || 0);
+  // Afdragsfrit: hele ydelsen er rente og bidrag
+  if (l.io) return {pay, interest: pay, afdrag: 0, months: null};
+  const rest = Number(l.rest || 0), interest = rest * r, afdrag = Math.max(0, pay - interest);
+  let b = rest, months = 0;
+  if (pay > interest) while (b > 0.5 && months < 720) { b = b + b * r - pay; months++; }
+  return {pay, interest, afdrag, months: pay > interest ? months : null};
+}
+function dashRaaderum(){
+  const t0 = today(), mk = monthKey(t0), inc = Object.assign({}, expectedIncome(mk)), ty = typical(), sp = spendByCat(mk);
+  if (inc.manual) inc.amount -= Math.max(0, sp.tax);
+  const raad = inc.amount - ty.fast, surplus = raad - ty.lobende - ty.engangs;
+  const afdrag = loans.reduce((s, l) => s + loanCalc(l).afdrag, 0);
+  const dim = new Date(t0.getFullYear(), t0.getMonth() + 1, 0).getDate(), dayShare = t0.getDate() / dim;
+  const used = Math.max(0, sp.buckets.lobende), usedPct = raad > 0 ? Math.min(100, 100 * used / raad) : 100, paceExp = raad * dayShare;
+  // Prognose: første måned, hvor en indkomst, I har skrevet ind, starter i fremtiden
+  const future = (plan.incomes || []).map(i => i.from).filter(f => f && f > mk).sort()[0];
+  let prog = '';
+  if (future) {
+    const fi = expectedIncome(future).amount, fr = fi - ty.fast, fs = fr - ty.lobende;
+    prog = `<h3 style="margin:14px 0 2px;padding-top:12px;border-top:1px solid var(--color-base-300)">Fra ${esc(monthName(future, true))}</h3>
+      <div class="sum-line"><span>Råderum pr. måned</span><span>${kr(fr)}</span></div>
+      <div class="sum-line"><span>Overskud før engangsudgifter</span><span class="${fs < 0 ? 'late' : 'pos'}">${fs >= 0 ? '+' : '−'}${kr(Math.abs(fs))}</span></div>`;
+  }
+  return `<h2>Jeres råderum</h2><div class="panel">
+    <div class="panel-head"><span class="serif" style="font-size:1.6rem">${kr(raad)} <span class="meta">pr. måned</span></span>
+      <button class="btn btn-sm btn-ghost" type="button" data-act="income">${inc.manual ? 'Ret indkomst' : 'Skriv jeres indkomst'}</button></div>
+    <p class="meta" style="margin:0 0 8px">Indkomst efter skat ${kr(inc.amount)}${inc.manual ? '' : ' (anslået ud fra banken)'} minus faste udgifter ${kr(ty.fast)}${afdrag ? `, heraf ${kr(afdrag)} i afdrag på lån, som er opsparing` : ''}.</p>
+    <div class="sum-line"><span>Løbende forbrug i ${esc(monthName(mk))}</span><span>${kr(used)} af ${kr(raad)}</span></div>
+    <span class="bar" aria-hidden="true" style="margin:0 0 4px"><i class="${used > raad ? 'over' : ''}" style="width:${usedPct}%"></i></span>
+    <p class="meta" style="margin:0 0 6px">${used > paceExp ? `${kr(used - paceExp)} foran det, I normalt kan nå på ${t0.getDate()} dage` : `Inden for det, I kan bruge på ${t0.getDate()} dage`}</p>
+    <div class="sum-line total"><span>Typisk overskud pr. måned før engangsudgifter</span><span class="${raad - ty.lobende < 0 ? 'late' : 'pos'}">${raad - ty.lobende >= 0 ? '+' : '−'}${kr(Math.abs(raad - ty.lobende))}</span></div>
+    <div class="sum-line"><span>Engangsudgifter det seneste år, i snit pr. måned</span><span>${kr(ty.engangs)}</span></div>
+    <div class="sum-line"><span>Efter engangsudgifter</span><span class="${surplus < 0 ? 'late' : 'pos'}">${surplus >= 0 ? '+' : '−'}${kr(Math.abs(surplus))}</span></div>
+    ${prog}
+    ${inc.manual ? '' : `<p class="meta" style="margin:4px 0 12px">Indkomsten er anslået ud fra det, der er kommet ind på kontiene. Skriv jeres faktiske indkomst efter skat, så bliver tallene rigtige.</p>`}
+  </div>`;
+}
+function dashWhere(){
+  const ty = typical(), mk = monthKey(today()), inc = expectedIncome(mk).amount;
+  const ms = withData(pastMonths(6)); if (!ms.length) return '';
+  const total = ty.fast + ty.lobende + ty.engangs || 1;
+  const segs = Object.keys(BUCKETS).map((b, i) => ({b, v: ty[b], c: `var(--s${i + 1})`}));
+  const cats = {}; ms.forEach(m => { const s = spendByCat(m); for (const [c, v] of Object.entries(s.cats)) cats[c] = (cats[c] || 0) + v / ms.length; });
+  const top = Object.entries(cats).filter(([, v]) => v > 50).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  return `<h2>Største poster</h2><div class="panel">
+    <p class="meta" hidden style="margin:12px 0 8px">Gennemsnit pr. måned. Faste udgifter og engangsudgifter for de seneste 12 måneder (lån betales kvartalsvis), løbende forbrug for de seneste 3.</p>
+    <div class="stackbar" hidden role="img" aria-label="${segs.map(s => `${BUCKETS[s.b]} ${kr(s.v)}`).join(', ')}">${segs.filter(s => s.v > 0).map(s => `<i style="flex:${s.v};background:${s.c}"></i>`).join('')}</div>
+    <ul class="rows" hidden>${segs.map(s => `<li><div class="line"><span class="main"><span class="name"><span class="key" style="background:${s.c}"></span>${BUCKETS[s.b]}</span>
+      <span class="meta">${pct(s.v, total)} af forbruget${inc ? ' · ' + pct(s.v, inc) + ' af indkomsten' : ''}</span></span>
+      <span class="amount">${kr(s.v)}</span></div></li>`).join('')}</ul>
+    <p class="meta" style="margin:12px 0 4px">Gennemsnit pr. måned de seneste 6 måneder, med engangsudgifter.</p>
+    <ul class="rows">${top.map(([c, v]) => `<li><button class="rowbtn line" type="button" data-cat="${esc(c)}" data-month="${esc(ms[ms.length - 1])}">
+      <span class="main"><span class="name">${esc(CAT[c]?.n || c)}</span></span>
+      <span class="amount">${kr(v)}<span class="meta">${inc ? pct(v, inc) + ' af indkomsten' : ''}</span></span></button></li>`).join('')}</ul>
+  </div>`;
+}
+function dashTrend(){
+  const ms = withData(pastMonths(12)).concat(monthKey(today()));
+  if (ms.length < 2) return '';
+  const rows = ms.map(m => { const s = spendByCat(m); return {m, inc: Math.max(0, incomeFor(m).v), fast: Math.max(0, s.buckets.fast), lob: Math.max(0, s.buckets.lobende), eng: Math.max(0, s.buckets.engangs)}; });
+  const max = Math.max(1, ...rows.map(r => Math.max(r.inc, r.fast + r.lob + r.eng)));
+  const step = Math.pow(10, Math.floor(Math.log10(max))), top = Math.ceil(max / step) * step;
+  const grid = [0, 0.5, 1].map(f => `<span class="gl" style="bottom:${f * 100}%"><em>${f ? Math.round(top * f / 1000) + 'k' : '0'}</em></span>`).join('');
+  const cur = monthKey(today());
+  const cols = rows.map(r => {
+    const out = r.fast + r.lob + r.eng, h = 100 * out / top, label = cap(monthName(r.m, true)) + (r.m === cur ? ' (indtil nu)' : '');
+    const segs = [['fast', r.fast, 1], ['lob', r.lob, 2], ['eng', r.eng, 3]].filter(x => x[1] > 0);
+    return `<button class="col" type="button" data-month-go="${r.m}" aria-label="${esc(label)}: indkomst ${kr(r.inc)}, faste ${kr(r.fast)}, løbende ${kr(r.lob)}, engangs ${kr(r.eng)}">
+      <span class="stk" style="height:${h}%">${segs.map(([, v, i]) => `<i style="flex:${v};background:var(--s${i})"></i>`).join('')}</span>
+      <span class="tick" style="bottom:${100 * r.inc / top}%"></span>
+      <span class="tip" role="tooltip"><b>${esc(label)}</b><br>Indkomst ${kr(r.inc)}<br>Faste ${kr(r.fast)}<br>Løbende ${kr(r.lob)}<br>Engangs ${kr(r.eng)}<br>${r.inc - out >= 0 ? 'Overskud' : 'Underskud'} ${kr(Math.abs(r.inc - out))}</span>
+    </button>`;
+  }).join('');
+  return `<h2>Ind og ud pr. måned</h2><div class="panel">
+    <div class="legend">${Object.values(BUCKETS).map((n, i) => `<span><span class="key" style="background:var(--s${i + 1})"></span>${esc(n)}</span>`).join('')}<span><span class="key tickkey"></span>Indkomst efter skat</span></div>
+    <div class="chart"><div class="plot">${grid}<div class="cols">${cols}</div></div>
+      <div class="xl">${rows.map(r => `<span>${esc(monthName(r.m).slice(0, 3))}</span>`).join('')}</div></div>
+    <details class="tbl"><summary>Vis som tabel</summary><div style="overflow-x:auto"><table class="table table-sm">
+      <thead><tr><th>Måned</th><th>Indkomst</th><th>Faste</th><th>Løbende</th><th>Engangs</th><th>Resultat</th></tr></thead>
+      <tbody>${rows.map(r => `<tr><td>${esc(cap(monthName(r.m, true)))}</td><td>${kr(r.inc)}</td><td>${kr(r.fast)}</td><td>${kr(r.lob)}</td><td>${kr(r.eng)}</td><td class="${r.inc - r.fast - r.lob - r.eng < 0 ? 'late' : ''}">${kr(r.inc - r.fast - r.lob - r.eng)}</td></tr>`).join('')}</tbody>
+    </table></div></details>
+    <p class="meta" style="margin:8px 0 12px">Tryk på en måned for at se forbruget. Indkomst er det, der er kommet ind på kontiene, efter skat.</p>
+  </div>`;
+}
+function dashInsights(){
+  const out = [], ms = withData(pastMonths(9)), last3 = ms.slice(-3), prev = ms.slice(0, -3);
+  const sp = m => spendByCat(m);
+  if (last3.length === 3 && prev.length >= 3) {
+    const a = {}, b = {};
+    last3.forEach(m => { for (const [c, v] of Object.entries(sp(m).run)) a[c] = (a[c] || 0) + v / 3; });
+    prev.forEach(m => { for (const [c, v] of Object.entries(sp(m).run)) b[c] = (b[c] || 0) + v / prev.length; });
+    for (const c of Object.keys(a)) {
+      if (a[c] < 0 || (b[c] || 0) < 0 || c === 'andet') continue;
+      const d = a[c] - (b[c] || 0);
+      if (d > 400 && a[c] > (b[c] || 0) * 1.25) out.push([d, `${CAT[c]?.n || c} er steget til ${kr(a[c])} om måneden de seneste 3 måneder, fra ${kr(b[c] || 0)} før. Det er ${kr(d * 12)} mere om året. Engangsudgifter er ikke regnet med.`]);
+      else if (-d > 400 && a[c] < (b[c] || 0) * 0.75) out.push([-d * 0.5, `${CAT[c]?.n || c} er faldet til ${kr(a[c])} om måneden de seneste 3 måneder, fra ${kr(b[c])} før.`]);
+    }
+  }
+  const since = iso(addDays(today(), -365));
+  const eng = txs.filter(t => t.date >= since && t.amount < 0 && !NOT_SPEND.has(catOf(t)) && bucketOf(t) === 'engangs').sort((x, y) => x.amount - y.amount);
+  if (eng.length) out.push([1000, `Engangsudgifter det seneste år: ${kr(-eng.reduce((s, t) => s + t.amount, 0))} fordelt på ${eng.length} betalinger. Størst: ${eng.slice(0, 3).map(t => `${shortName(t.text)} ${kr(-t.amount)}`).join(', ')}. Tryk på en betaling under Posteringer for at ændre, om den er engangs.`]);
+  const s6 = iso(addDays(today(), -182)), small = txs.filter(t => t.date >= s6 && t.amount < 0 && t.amount > -100 && !NOT_SPEND.has(catOf(t)));
+  if (small.length > 60) out.push([600, `I laver omkring ${Math.round(small.length / 6)} køb under 100 kr om måneden, i alt ${kr(-small.reduce((s, t) => s + t.amount, 0) / 6)}. Det svarer til ${kr(-small.reduce((s, t) => s + t.amount, 0) / 6 * 12)} om året.`]);
+  const subs = allBills().filter(b => b.kind !== 'ind' && b.cat === 'abonnement');
+  if (subs.length) out.push([500, `Abonnementer og telefon koster ${kr(monthlyOf('ud', subs) * 12)} om året (${subs.map(b => b.name).join(', ')}). Er der nogen, I ikke bruger?`]);
+  const mp = txs.filter(t => t.date >= s6 && /mobilepay/i.test(t.text) && !NOT_SPEND.has(catOf(t)));
+  const mpOut = -mp.filter(t => t.amount < 0).reduce((s, t) => s + t.amount, 0) / 6;
+  if (mpOut > 1000) out.push([mpOut / 2, `Der går ${kr(mpOut)} om måneden ud via MobilePay. Ret kategorien på de største, så I kan se, hvad de dækker.`]);
+  const andet = withData(pastMonths(3)).reduce((s, m) => s + (sp(m).cats.andet || 0), 0) / 3;
+  if (andet > 2000) out.push([andet, `${kr(andet)} om måneden ligger stadig i "Andet". Jo flere af dem, der får en kategori, jo bedre bliver billedet.`]);
+  const tax = withData(pastMonths(12)).reduce((s, m) => s + sp(m).tax, 0);
+  if (tax > 0) out.push([800, `I har betalt ${kr(tax)} i B-skat og restskat det seneste år. Det er trukket fra indkomsten og tæller ikke som forbrug.`]);
+  for (const l of loans) {
+    const days = l.reset ? daysBetween(today(), parseISO(l.reset)) : null;
+    if (days != null && days >= 0 && days <= 90) out.push([2500, `Renten på ${l.name} tilpasses ${fmtLong(parseISO(l.reset))}. Ydelsen kan ændre sig fra næste termin, så ret den under Lån, når den nye kendes.`]);
+  }
+  const io = loans.filter(l => l.io);
+  if (io.length) out.push([700, `${io.map(l => l.name).join(' og ')} er afdragsfrit, så ydelsen er ren rente og bidrag, og gælden bliver ikke mindre. Det er værd at vide, hvornår afdragsfriheden udløber.`]);
+  for (const [c, bud] of Object.entries(plan.budgets || {})) {
+    const v = sp(monthKey(today())).cats[c] || 0;
+    if (v > bud) out.push([3000, `${CAT[c]?.n || c} er ${kr(v - bud)} over budgettet i ${monthName(monthKey(today()))}.`]);
+  }
+  if (!out.length) return '';
+  return `<h2>Det lægger vi mærke til</h2><div class="panel"><ul class="rows">${out.sort((a, b) => b[0] - a[0]).slice(0, 6).map(([, t]) => `<li><p style="margin:12px 0">${esc(t)}</p></li>`).join('')}</ul></div>`;
+}
+function shortName(text){ let n = text.replace(/^(VC|VD|BS|MC|DK|VI)\s+/i, '').split(/\s+/).filter(w => !/\d/.test(w)).slice(0, 3).join(' '); if (n === n.toUpperCase()) n = n.toLowerCase(); return cap(n || text); }
+function dashLoans(){
+  const rows = loans.map(l => {
+    const c = loanCalc(l);
+    const end = c.months != null ? addMonths(today(), c.months) : null;
+    return `<li><button class="rowbtn line" type="button" data-loan="${esc(l.id)}">
+      <span class="main"><span class="name">${esc(l.name)}</span><span class="meta">${Number(l.rest) ? 'Restgæld ' + kr(Number(l.rest)) + ' · ' : ''}rente og bidrag ${kr(c.interest)} pr. måned · ${l.io ? 'afdragsfrit' : 'afdrag ' + kr(c.afdrag) + ' pr. måned'}${end ? ' · betalt ud ' + esc(end.getFullYear()) : ''}${l.reset ? ' · ny rente ' + esc(fmtDay(parseISO(l.reset))) + ' ' + parseISO(l.reset).getFullYear() : ''}</span></span>
+      <span class="amount">${kr(c.pay)}<span class="meta">pr. måned</span></span></button></li>`;
+  });
+  const sum = loans.reduce((s, l) => { const c = loanCalc(l); s.rest += Number(l.rest || 0); s.int += c.interest; s.af += c.afdrag; return s; }, {rest: 0, int: 0, af: 0});
+  return `<h2>Lån</h2><div class="panel">
+    ${loans.length ? `<ul class="rows">${rows.join('')}</ul>
+      <div class="sum-line total"><span>I alt pr. måned</span><span>${sum.rest ? 'Restgæld ' + kr(sum.rest) + ' · ' : ''}rente og bidrag ${kr(sum.int)} · afdrag ${kr(sum.af)}</span></div>
+      ${rateSens()}
+      <p class="meta" style="margin:0 0 8px">Afdraget er penge, I sparer op i boligen. Rente og bidrag er den egentlige udgift (før rentefradrag).</p>`
+      : `<p class="empty">Skriv jeres realkreditlån og billån ind fra årsopgørelsen eller netbanken, så kan I se, hvor meget af ydelsen der er afdrag, og hvornår lånene er betalt ud.</p>`}
+    <div style="padding:4px 0 12px"><button class="btn btn-sm" type="button" data-act="new-loan">Tilføj lån</button></div>
+  </div>`;
+}
+/* ---------- Saldo over tid og cirkeldiagram ---------- */
+// Saldoen bagud: dagens saldo minus de posteringer, der er kommet siden (kun konti, der tæller med)
+function balanceSeries(days){
+  const keys = new Set(Object.keys(balances).filter(counts));
+  const now = [...keys].reduce((s, k) => s + Number(balances[k].amount || 0), 0), t0 = iso(today());
+  const moves = {};
+  for (const t of txs) if (keys.has(t.acc) && t.date <= t0 && !t.pending) moves[t.date] = (moves[t.date] || 0) + t.amount;
+  const out = []; let b = now;
+  for (let i = 0; i <= days; i++) {
+    const d = iso(addDays(today(), -i));
+    out.push({d, v: b});
+    b -= moves[d] || 0;
+  }
+  return out.reverse();
+}
+function dashBalance(){
+  if (!Object.keys(balances).filter(counts).length) return '';
+  const pts = balanceSeries(90), vals = pts.map(p => p.v);
+  const lo = Math.min(0, ...vals), hi = Math.max(1, ...vals), y = v => 100 - 100 * (v - lo) / (hi - lo || 1), x = i => 100 * i / (pts.length - 1);
+  const line = pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(2)},${y(p.v).toFixed(2)}`).join(' ');
+  const first = pts[0].v, last = pts[pts.length - 1].v, diff = last - first;
+  window.__bal = pts;
+  return `<h2>Saldo de seneste 90 dage</h2>
+    <div class="panel-head" style="padding-top:0"><span class="serif">${kr(last)}</span><span class="meta ${diff < 0 ? 'late' : 'pos'}">${diff >= 0 ? '+' : '−'}${kr(Math.abs(diff))} siden ${esc(fmtDay(parseISO(pts[0].d)))}</span></div>
+    <div class="balchart" tabindex="0" role="img" aria-label="Saldo fra ${kr(first)} til ${kr(last)} over 90 dage. Brug piletasterne for at se en bestemt dag.">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        ${lo < 0 ? `<line x1="0" x2="100" y1="${y(0)}" y2="${y(0)}" stroke="var(--color-base-300)" vector-effect="non-scaling-stroke"/>` : ''}
+        <path d="${line} L100,${y(lo)} L0,${y(lo)} Z" fill="var(--s1)" fill-opacity=".1"/>
+        <path d="${line}" fill="none" stroke="var(--s1)" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+      </svg>
+      <span class="cursor"></span><span class="dot"></span><span class="tip" role="tooltip"></span>
+    </div>
+    <div class="xl" style="justify-content:space-between"><span style="flex:none">${esc(fmtDay(parseISO(pts[0].d)))}</span><span style="flex:none">${esc(fmtDay(parseISO(pts[45].d)))}</span><span style="flex:none">I dag</span></div>
+    <p class="meta" style="margin:8px 0 10px">Regnet bagud fra saldoen i dag på de konti, der tæller med, inklusive kreditkort.</p>`;
+}
+function wireBalance(){
+  const el = document.querySelector('.balchart'), pts = window.__bal; if (!el || !pts) return;
+  const vals = pts.map(p => p.v), lo = Math.min(0, ...vals), hi = Math.max(1, ...vals);
+  let idx = pts.length - 1;
+  const show = i => {
+    idx = Math.max(0, Math.min(pts.length - 1, i));
+    const p = pts[idx], px = 100 * idx / (pts.length - 1), py = 100 - 100 * (p.v - lo) / (hi - lo || 1);
+    el.classList.add('on');
+    el.querySelector('.cursor').style.left = px + '%';
+    const dot = el.querySelector('.dot'); dot.style.left = px + '%'; dot.style.top = py + '%';
+    const tip = el.querySelector('.tip'); tip.style.left = Math.min(85, Math.max(15, px)) + '%';
+    tip.innerHTML = `${esc(cap(fmtLong(parseISO(p.d))))}<br>${kr(p.v)}`;
+  };
+  el.addEventListener('mousemove', e => { const r = el.getBoundingClientRect(); show(Math.round((e.clientX - r.left) / r.width * (pts.length - 1))); });
+  el.addEventListener('mouseleave', () => el.classList.remove('on'));
+  el.addEventListener('focus', () => show(idx));
+  el.addEventListener('blur', () => el.classList.remove('on'));
+  el.addEventListener('keydown', e => {
+    const d = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : e.key === 'Home' ? -999 : e.key === 'End' ? 999 : 0;
+    if (d) { e.preventDefault(); show(idx + d); }
+  });
+}
+// Cirkeldiagram: segmenter med 2 px mellemrum, tekst i midten
+function donut(parts, big, small, label){
+  const tot = parts.reduce((s, p) => s + Math.max(0, p.v), 0) || 1, r = 15.9155, gap = parts.filter(p => p.v > 0).length > 1 ? 0.8 : 0;
+  let off = 0;
+  const arcs = parts.filter(p => p.v > 0).map(p => {
+    const len = 100 * p.v / tot, a = `<circle r="${r}" cx="21" cy="21" fill="none" stroke="${p.c}" stroke-width="5.5" stroke-dasharray="${Math.max(0.1, len - gap)} ${100 - Math.max(0.1, len - gap)}" stroke-dashoffset="${-off}"/>`;
+    off += len; return a;
+  }).join('');
+  return `<div class="donut-wrap"><div class="donut" role="img" aria-label="${esc(label)}"><svg viewBox="0 0 42 42" aria-hidden="true">${arcs}</svg>
+    <div class="mid"><b>${esc(big)}</b><span class="meta">${esc(small)}</span></div></div></div>`;
+}
+
+/* ---------- Rådgiver-grafer: pengestrøm, fordeling, opsparingsrate, buffer, varmekort ---------- */
+function newFixedCat(cat){
+  const ms12 = withData(pastMonths(12)); if (!ms12.length) return 0;
+  const keep = bills; bills = keep.filter(b => b.cat === cat);
+  try { return newFixed(ms12); } finally { bills = keep; }
+}
+function dashFlow(){
+  const ty = typical(), inc = expectedIncome(monthKey(today())).amount;
+  const steps = [['Indkomst', inc, 'var(--bar-n)'], ['Faste', -ty.fast, 'var(--s1)'], ['Løbende', -ty.lobende, 'var(--s2)'], ['Engangs', -ty.engangs, 'var(--s3)']];
+  let run = 0;
+  const bars = steps.map(([n, v, c]) => { const from = run; run += v; return {n, v, c, lo: Math.min(from, run), hi: Math.max(from, run)}; });
+  bars.push({n: run >= 0 ? 'Tilbage' : 'Mangler', v: run, c: run >= 0 ? 'var(--pos)' : 'var(--late)', lo: Math.min(0, run), hi: Math.max(0, run)});
+  const min = Math.min(0, ...bars.map(b => b.lo)), max = Math.max(1, ...bars.map(b => b.hi)), y = v => 100 * (v - min) / (max - min);
+  return `<h2>Pengestrømmen i en typisk måned</h2><div class="panel">
+    <div class="wf" role="img" aria-label="${bars.map(b => `${b.n} ${kr(b.v)}`).join(', ')}">
+      <span class="wf0" style="bottom:${y(0)}%"></span>
+      ${bars.map(b => `<div class="wfc"><span class="wfb" style="bottom:${y(b.lo)}%;height:${Math.max(0.5, y(b.hi) - y(b.lo))}%;background:${b.c}"></span>
+        <span class="wfl" style="bottom:calc(${y(b.hi)}% + 4px)">${b.v < 0 && b.n !== 'Mangler' ? '−' : ''}${kr(Math.abs(b.v)).replace(' kr', '')}</span></div>`).join('')}
+    </div>
+    <div class="xl wfx">${bars.map(b => `<span>${esc(b.n)}</span>`).join('')}</div>
+    <p class="meta" style="margin:8px 0 12px">Indkomst efter skat, minus faste udgifter (12 mdr.), løbende forbrug (3 mdr.) og engangsudgifter (12 mdr.) i gennemsnit pr. måned.</p>
+  </div>`;
+}
+function dashSplit(){
+  const ty = typical(), inc = expectedIncome(monthKey(today())).amount;
+  const ms12 = withData(pastMonths(12)), ms3 = withData(pastMonths(3));
+  const avg = (ms, c) => avgOf(ms.map(m => spendByCat(m)), s => Math.max(0, (s.run[c] || 0)));
+  const boligHist = avg(ms12, 'bolig'), bilHist = avg(ms3, 'transport');
+  const nfBolig = newFixedCat('bolig'), nfBil = newFixedCat('transport');
+  const bolig = boligHist + nfBolig, bil = bilHist + nfBil;
+  const restFast = Math.max(0, ty.fast - bolig - nfBil), lob = Math.max(0, ty.lobende - bilHist), eng = ty.engangs;
+  const used = bolig + bil + restFast + lob + eng, left = inc - used;
+  const segs = [['Bolig', bolig, 1], ['Bil og transport', bil, 2], ['Øvrige faste', restFast, 3], ['Løbende forbrug', lob, 4], ['Engangsudgifter', eng, 5]];
+  const base = Math.max(inc, used) || 1, fixedAll = bolig + restFast + nfBil;
+  const p = v => inc > 0 ? Math.round(100 * v / inc) : 0;
+  return `<h2>Hvor indkomsten går hen</h2><div class="panel">
+    ${donut(segs.map(([n, v, i]) => ({v, c: `var(--s${i})`})).concat(left > 0 ? [{v: left, c: 'var(--bar-track)'}] : []), left >= 0 ? p(left) + ' %' : '−' + p(-left) + ' %', left >= 0 ? 'tilbage' : 'mangler', segs.map(([n, v]) => `${n} ${p(v)} procent`).join(', '))}
+    <div class="splitbar" hidden role="img" aria-label="">
+      ${segs.filter(([, v]) => v > 0).map(([, v, i]) => `<i style="flex:${v};background:var(--s${i})"></i>`).join('')}
+      ${left > 0 ? `<i style="flex:${left};background:var(--bar-track)"></i>` : ''}
+      ${left < 0 ? `<span class="incmark" style="left:${100 * inc / base}%" title="Indkomst"></span>` : ''}
+    </div>
+    <ul class="rows">${segs.map(([n, v, i]) => `<li><div class="line"><span class="main"><span class="name"><span class="key" style="background:var(--s${i})"></span>${esc(n)}</span>
+      ${n === 'Bolig' ? `<span class="meta">Tommelfingerregel: højst 30-35 %</span>` : ''}</span>
+      <span class="amount">${p(v)} %<span class="meta">${kr(v)}</span></span></div></li>`).join('')}
+      <li><div class="line"><span class="main"><span class="name"><span class="key" style="background:var(--bar-track)"></span>${left >= 0 ? 'Tilbage' : 'Mangler'}</span></span>
+      <span class="amount"><span class="${left < 0 ? 'late' : 'pos'}">${p(Math.abs(left))} %</span><span class="meta">${kr(Math.abs(left))}</span></span></div></li></ul>
+    <div class="sum-line total"><span>Alle faste udgifter</span><span class="${p(fixedAll) > 60 ? 'late' : ''}">${p(fixedAll)} % af indkomsten</span></div>
+    <p class="meta" style="margin:0 0 12px">Tommelfingerregel: faste udgifter højst 50-60 % af indkomsten efter skat, så der er plads til forbrug og opsparing.</p>
+  </div>`;
+}
+// Indkomst i en given måned: jeres egne tal, hvis de dækker måneden, ellers det banken så
+function incomeFor(m){
+  const active = (plan.incomes || []).some(i => !i.from || i.from <= m);
+  return active ? {v: expectedIncome(m).amount - Math.max(0, spendByCat(m).tax), manual: true} : {v: Math.max(0, spendByCat(m).net), manual: false};
+}
+function dashRate(){
+  const ms = withData(pastMonths(12)); if (ms.length < 2) return '';
+  const rows = ms.map(m => { const s = spendByCat(m), inc = incomeFor(m), out = Math.max(0, s.buckets.fast) + Math.max(0, s.buckets.lobende) + Math.max(0, s.buckets.engangs);
+    const run = Math.max(0, s.buckets.fast) + Math.max(0, s.buckets.lobende);
+    return {m, inc: inc.v, manual: inc.manual, rate: inc.v > 0 ? (inc.v - out) / inc.v : -1, runRate: inc.v > 0 ? (inc.v - run) / inc.v : -1}; });
+  const clamp = r => Math.max(-1, Math.min(1, r));
+  const lo = Math.min(0, ...rows.map(r => clamp(r.rate))), hi = Math.max(0.2, ...rows.map(r => clamp(r.rate)));
+  const y = r => 100 * (clamp(r) - lo) / (hi - lo);
+  const avgRate = avgOf(rows.filter(r => r.inc > 0), r => r.rate), avgRun = avgOf(rows.filter(r => r.inc > 0), r => r.runRate);
+  const pc = r => Math.round(r * 100) + ' %';
+  return `<h2>Opsparingsrate pr. måned</h2><div class="panel">
+    <p class="meta" style="margin:12px 0 4px">Hvor stor en del af indkomsten der blev tilbage, efter alt forbrug. Gennemsnit ${pc(avgRate)}, før engangsudgifter ${pc(avgRun)}. En tommelfingerregel er mindst 10-20 %.</p>
+    <div class="chart" style="padding-left:36px"><div class="plot rplot">
+      ${[lo, 0, hi].filter((v, i, a) => a.indexOf(v) === i).map(v => `<span class="gl${v === 0 ? ' zero' : ''}" style="bottom:${y(v)}%"><em style="left:-36px">${pc(v)}</em></span>`).join('')}
+      <div class="cols">${rows.map(r => { const a = y(0), b = y(r.rate); const label = cap(monthName(r.m, true));
+        return `<button class="col" type="button" data-month-go="${r.m}" aria-label="${esc(label)}: opsparingsrate ${pc(r.rate)}, før engangsudgifter ${pc(r.runRate)}">
+          <span class="rbar ${r.rate < 0 ? 'neg' : ''}" style="bottom:${Math.min(a, b)}%;height:${Math.max(0.5, Math.abs(b - a))}%"></span>
+          <span class="tip" role="tooltip"><b>${esc(label)}</b><br>Opsparingsrate ${pc(r.rate)}<br>Før engangsudgifter ${pc(r.runRate)}<br>Indkomst ${kr(r.inc)}${r.manual ? '' : ' (fra banken)'}</span></button>`; }).join('')}</div></div>
+      <div class="xl">${rows.map(r => `<span>${esc(monthName(r.m).slice(0, 3))}</span>`).join('')}</div></div>
+    <p class="meta" style="margin:8px 0 12px">${rows.some(r => !r.manual) ? 'Måneder før jeres indskrevne indkomst bruger det, der kom ind på kontiene, så de kan se skæve ud.' : ''}</p>
+  </div>`;
+}
+function dashBuffer(){
+  const ty = typical(), keys = accountKeys().filter(k => bank.prefs && bank.prefs[k] && bank.prefs[k].buffer);
+  const monthly = ty.fast + ty.lobende;
+  if (!keys.length) return `<h2>Buffer</h2><div class="panel"><p class="empty">Markér jeres opsparingskonti, så kan I se, hvor mange måneders udgifter de dækker. Tryk på en konto under Indstillinger og sæt flueben i "Opsparing og buffer".</p>
+    <div style="padding:0 0 12px"><button class="btn btn-sm" type="button" data-go="tab-settings">Gå til konti</button></div></div>`;
+  const sum = keys.reduce((s, k) => s + Number((balances[k] || {}).amount || 0), 0), months = monthly > 0 ? sum / monthly : 0;
+  return `<h2>Buffer</h2><div class="panel">
+    <div class="panel-head"><span class="serif" style="font-size:1.6rem">${months.toLocaleString('da-DK', {maximumFractionDigits: 1})} <span class="meta">måneder</span></span><span class="meta">${kr(sum)} på ${keys.length} ${keys.length === 1 ? 'konto' : 'konti'}</span></div>
+    <div class="bufbar" role="img" aria-label="${months.toFixed(1)} måneders udgifter, mål 3 til 6 måneder"><i style="width:${Math.min(100, 100 * months / 6)}%"></i><span style="left:50%"></span></div>
+    <div class="xl" style="justify-content:space-between"><span style="flex:none">0</span><span style="flex:none">3 mdr.</span><span style="flex:none">6 mdr.</span></div>
+    <p class="meta" style="margin:8px 0 12px">Opsparingen dækker ${months.toLocaleString('da-DK', {maximumFractionDigits: 1})} måneders faste udgifter og løbende forbrug (${kr(monthly)} pr. måned). En udbredt tommelfingerregel er 3-6 måneder.</p>
+  </div>`;
+}
+function dashHeat(){
+  const ms = withData(pastMonths(12)).concat(monthKey(today()));
+  if (ms.length < 2) return '';
+  const data = ms.map(m => spendByCat(m).cats), tot = {};
+  data.forEach(d => { for (const [c, v] of Object.entries(d)) tot[c] = (tot[c] || 0) + Math.max(0, v); });
+  const cats = Object.keys(tot).filter(c => tot[c] > 0).sort((a, b) => tot[b] - tot[a]);
+  const max = Math.max(1, ...data.flatMap(d => cats.map(c => Math.max(0, d[c] || 0))));
+  const cell = (c, m, v) => { const f = Math.max(0, v) / max, pctv = Math.round(8 + 80 * Math.sqrt(f));
+    return `<td><button class="hc ${pctv > 55 ? 'dark' : ''}" type="button" data-cat="${esc(c)}" data-month="${m}" style="background:color-mix(in srgb, var(--s1) ${v > 0 ? pctv : 0}%, var(--color-base-100))" aria-label="${esc(CAT[c]?.n || c)}, ${esc(monthName(m, true))}: ${kr(v)}">${v >= 1 ? (Math.abs(v) >= 1000 ? (v / 1000).toLocaleString('da-DK', {maximumFractionDigits: 1}) + 'k' : Math.round(v)) : ''}</button></td>`; };
+  return `<h2>Kategorier pr. måned</h2><div class="panel">
+    <p class="meta" style="margin:12px 0 8px">Mørkere betyder flere penge. Tryk på en celle for at se posteringerne.</p>
+    <div class="heatwrap"><table class="heat">
+      <thead><tr><th></th>${ms.map(m => `<th>${esc(monthName(m).slice(0, 3))}</th>`).join('')}<th>I alt</th></tr></thead>
+      <tbody>${cats.map(c => `<tr><th>${esc(CAT[c]?.n || c)}</th>${ms.map((m, i) => cell(c, m, data[i][c] || 0)).join('')}<td class="tot">${kr(tot[c])}</td></tr>`).join('')}</tbody>
+    </table></div>
+    <p class="meta" style="margin:8px 0 12px">Beløbene er i kroner, "k" betyder tusinde. Engangsudgifter er med.</p>
+  </div>`;
+}
+function rateSens(){
+  const withRest = loans.filter(l => Number(l.rest) > 0);
+  if (!withRest.length) return '<p class="meta" style="margin:8px 0">Skriv restgælden på lånene, så kan I se, hvad en rentestigning koster.</p>';
+  const row = (n, rest) => `<tr><td>${esc(n)}</td><td>${kr(rest * 0.01 / 12)}</td><td>${kr(rest * 0.02 / 12)}</td></tr>`;
+  const sum = withRest.reduce((s, l) => s + Number(l.rest), 0);
+  return `<h3 style="margin:12px 0 4px">Hvis renten stiger</h3>
+    <div style="overflow-x:auto"><table class="table table-sm"><thead><tr><th>Lån</th><th>+1 procentpoint</th><th>+2 procentpoint</th></tr></thead>
+    <tbody>${withRest.map(l => row(l.name, Number(l.rest))).join('')}${withRest.length > 1 ? row('I alt', sum) : ''}</tbody></table></div>
+    <p class="meta" style="margin:4px 0 8px">Ekstra pr. måned før rentefradrag. Efter fradrag er det cirka en tredjedel mindre.${loans.some(l => !(Number(l.rest) > 0)) ? ' Lån uden restgæld er ikke med.' : ''}</p>`;
+}
+function budgetNote(c, v){
+  const b = (plan.budgets || {})[c];
+  return b ? `${kr(v)} af ${kr(b)}${v > b ? ' · over budget' : ''}` : '';
+}
+function openIncome(){
+  const inc = plan.incomes || [];
+  const sugg = autoBills().filter(a => a.kind === 'ind' && !inc.some(i => i.name === a.name));
+  const row = (i, n) => `<div class="form income-row">
+      <fieldset class="fieldset"><legend class="fieldset-legend">Hvad</legend><input class="input w-full" name="name" value="${esc(i.name || '')}" placeholder="fx Kims løn"></fieldset>
+      <fieldset class="fieldset"><legend class="fieldset-legend">Efter skat pr. md</legend><input class="input w-full" name="amount" inputmode="decimal" value="${esc(i.amount || '')}"></fieldset>
+      <fieldset class="fieldset"><legend class="fieldset-legend">Fra måned</legend><input class="input w-full" type="month" name="from" value="${esc(i.from || '')}"></fieldset>
+      <fieldset class="fieldset"><legend class="fieldset-legend">Udbetales</legend><select class="select w-full" name="pay">
+        <option value="">Ikke på kontiene</option>
+        <option value="last" ${i.pay === 'last' ? 'selected' : ''}>Sidste bankdag</option>
+        ${Array.from({length: 28}, (_, k) => `<option value="${k + 1}" ${String(i.pay) === String(k + 1) ? 'selected' : ''}>Den ${k + 1}.</option>`).join('')}
+      </select></fieldset>
+      <button class="btn btn-ghost btn-sm" type="button" data-del-income aria-label="Fjern række ${n + 1}">Fjern</button></div>`;
+  openDlg(`
+    <h2 id="dlg-title">Jeres indkomst</h2>
+    <p class="meta">Det, der lander på kontoen efter skat og pension. Tom "fra måned" betyder fra nu af. "Udbetales" bruges til lønningsdagen i "Tilbage til løn". Vælg "Ikke på kontiene" for indkomst, der ikke lander på de forbundne konti. En ny løn, der starter senere, skrives med samme navn og en "fra måned", så erstatter den den gamle fra den måned. Sidsels faste bidrag til fællesudgifterne kan også skrives her.</p>
+    <form id="income-form" style="margin-top:12px">
+      <div id="income-rows">${(inc.length ? inc : [{}]).map(row).join('')}</div>
+      <div class="row"><button class="btn btn-sm" type="button" data-add-income>Tilføj indkomst</button></div>
+      ${sugg.length ? `<p class="meta" style="margin-top:12px">Fundet i banken: ${sugg.map(a => `${esc(a.name)} ${kr(a.amount)}`).join(', ')}</p>` : ''}
+      <div class="row" style="margin-top:16px"><button class="btn btn-primary" type="submit">Gem</button><button class="btn btn-ghost" type="button" data-close>Annuller</button></div>
+    </form>`, 'input[name="name"]');
+  const tpl = row({}, 9);
+  $('#income-form').addEventListener('click', e => {
+    if (e.target.closest('[data-add-income]')) { $('#income-rows').insertAdjacentHTML('beforeend', tpl); $('#income-rows .income-row:last-child input').focus(); }
+    if (e.target.closest('[data-del-income]')) e.target.closest('.income-row').remove();
+  });
+  $('#income-form').addEventListener('submit', e => {
+    e.preventDefault();
+    plan.incomes = [...document.querySelectorAll('#income-rows .income-row')].map(r => ({
+      id: randomId(6), name: r.querySelector('[name=name]').value.trim(),
+      amount: parseKr(r.querySelector('[name=amount]').value), from: r.querySelector('[name=from]').value,
+      pay: r.querySelector('[name=pay]').value
+    })).filter(i => i.amount > 0);
+    save('plan', plan); dlg.close(); renderAll(); toast('Indkomsten er gemt');
+  });
+}
+function parseKr(s){ return Number(String(s).replace(/\s|kr/gi, '').replace(/\.(?=\d{3}\b)/g, '').replace(',', '.')) || 0; }
+function openLoan(id){
+  const l = loans.find(x => x.id === id) || {freq: 'month'};
+  openDlg(`
+    <h2 id="dlg-title">${id ? 'Ret lån' : 'Nyt lån'}</h2>
+    <p class="meta">Tallene står på årsopgørelsen eller under lån i netbanken hos Jyske Realkredit.</p>
+    <form class="form" id="loan-form" style="margin-top:12px">
+      <fieldset class="fieldset full"><legend class="fieldset-legend">Navn</legend><input class="input w-full" name="name" required value="${esc(l.name || '')}" placeholder="fx Realkredit hus"></fieldset>
+      <fieldset class="fieldset"><legend class="fieldset-legend">Restgæld i kr</legend><input class="input w-full" name="rest" inputmode="decimal" value="${esc(l.rest || '')}"></fieldset>
+      <fieldset class="fieldset"><legend class="fieldset-legend">Ydelse før skat i kr</legend><input class="input w-full" name="ydelse" inputmode="decimal" required value="${esc(l.ydelse || '')}"></fieldset>
+      <fieldset class="fieldset"><legend class="fieldset-legend">Ydelsen betales</legend><select class="select w-full" name="freq"><option value="month" ${l.freq !== 'quarter' ? 'selected' : ''}>Hver måned</option><option value="quarter" ${l.freq === 'quarter' ? 'selected' : ''}>Hvert kvartal</option></select></fieldset>
+      <fieldset class="fieldset"><legend class="fieldset-legend">Rente i procent</legend><input class="input w-full" name="rate" inputmode="decimal" value="${esc(l.rate || '')}" placeholder="fx 4"></fieldset>
+      <fieldset class="fieldset"><legend class="fieldset-legend">Bidragssats i procent</legend><input class="input w-full" name="bidrag" inputmode="decimal" value="${esc(l.bidrag || '')}" placeholder="fx 0,75"></fieldset>
+      <fieldset class="fieldset"><legend class="fieldset-legend">Næste rentetilpasning</legend><input class="input w-full" type="date" name="reset" value="${esc(l.reset || '')}"></fieldset>
+      <label class="label text-base-content" style="white-space:normal;align-self:end"><input type="checkbox" class="checkbox checkbox-primary" name="io" ${l.io ? 'checked' : ''}> Afdragsfrit lige nu</label>
+      <div class="full row" style="margin-top:4px">
+        <button class="btn btn-primary" type="submit">Gem</button>
+        <button class="btn btn-ghost" type="button" data-close>Annuller</button>
+        ${id ? `<button class="btn btn-ghost text-error" type="button" data-del-loan="${esc(id)}" style="margin-left:auto">Slet</button>` : ''}
+      </div>
+    </form>`, 'input[name="name"]');
+  $('#loan-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const next = {id: id || randomId(8), name: String(f.get('name')).trim(), rest: parseKr(f.get('rest')), ydelse: parseKr(f.get('ydelse')), freq: f.get('freq'), rate: parseKr(f.get('rate')), bidrag: parseKr(f.get('bidrag')), reset: f.get('reset') || '', io: !!f.get('io')};
+    loans = id ? loans.map(x => x.id === id ? next : x) : loans.concat(next);
+    save('loans', loans); dlg.close(); renderAll(); toast('Lånet er gemt');
+  });
+}
+
+/* ---------- Visning: faste betalinger ---------- */
+function renderBills(){
+  const el = $('#p-bills'), t0 = today();
+  const from = new Date(t0.getFullYear(), t0.getMonth(), 1), to = new Date(t0.getFullYear(), t0.getMonth() + 3, 0);
+  const occ = allOccurrences(from, to);
+  let html = `<div class="row" style="margin-top:16px"><button class="btn btn-primary" type="button" data-act="new-bill">Tilføj fast betaling</button></div>`;
+
+  html += `<div class="cols2"><div class="col-a"><h2>De næste tre måneder</h2>`;
+  if (!occ.length) html += `<div class="panel"><p class="empty">Ingen faste betalinger endnu.</p></div>`;
+  for (let m = 0; m < 3; m++) {
+    const key = monthKey(new Date(t0.getFullYear(), t0.getMonth() + m, 1));
+    const list = occ.filter(o => monthKey(o.d) === key);
+    if (!list.length) continue;
+    const ud = list.filter(o => o.b.kind !== 'ind').reduce((s, o) => s + occAmt(o), 0);
+    const ind = list.filter(o => o.b.kind === 'ind').reduce((s, o) => s + occAmt(o), 0);
+    html += `<div class="panel"><div class="panel-head"><h3>${esc(cap(monthName(key, true)))}</h3><span class="meta">Ud ${kr(ud)} · ind ${kr(ind)}</span></div>
+      <ul class="rows">${list.map(o => occRow(o, true)).join('')}</ul></div>`;
+  }
+
+  html += '</div><div class="col-b">';
+  if (bills.length) {
+    const sorted = bills.slice().sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'ind' ? -1 : 1) || a.name.localeCompare(b.name, 'da'));
+    html += `<h2>Alle faste betalinger</h2><div class="panel"><ul class="rows">${sorted.map(b => {
+      const nx = occurrences(b, t0, addDays(t0, 400))[0];
+      return `<li><button class="rowbtn line" type="button" data-bill="${esc(b.id)}">
+        <span class="main"><span class="name">${esc(b.name)}</span><span class="meta">${esc(EVERY[b.every]?.n || '')}${nx ? ' · næste ' + esc(fmtDay(nx)) : ''}</span></span>
+        <span class="amount"><span class="${b.kind === 'ind' ? 'pos' : ''}">${b.kind === 'ind' ? '+' + kr(b.amount) : kr(-b.amount)}</span></span></button></li>`;
+    }).join('')}</ul>
+    <div class="sum-line total"><span>Pr. måned i gennemsnit</span><span>Ud ${kr(monthlyOf('ud'))} · ind ${kr(monthlyOf('ind'))}</span></div></div>`;
+  }
+
+  const autos = autoBills();
+  if (autos.length) {
+    html += `<h2>Anslået ud fra banken</h2>
+      <p class="meta">Betalinger, der er gået igen med fast mellemrum. De står med under kommende betalinger som anslået. Gem dem som faste betalinger, hvis I vil rette navn, beløb eller dato.</p>
+      <div class="panel"><ul class="rows">${autos.map(a => `<li><div class="line">
+        <span class="main"><span class="name">${esc(a.name)}</span><span class="meta">${esc(EVERY[a.every].n)} · næste ${esc(fmtDay(parseISO(a.start)))}</span></span>
+        <span class="amount"><span class="${a.kind === 'ind' ? 'pos' : ''}">${a.kind === 'ind' ? '+' + kr(a.amount) : kr(-a.amount)}</span></span>
+        <span class="row" style="flex:none"><button class="btn btn-sm" type="button" data-auto-save="${esc(a.id)}">Gem</button>
+        <button class="btn btn-sm btn-ghost" type="button" data-auto-ignore="${esc(a.match + '|' + a.kind)}" aria-label="Vis ikke ${esc(a.name)}">Vis ikke</button></span></div></li>`).join('')}</ul>
+      <div class="sum-line total"><span>Pr. måned i gennemsnit</span><span>Ud ${kr(monthlyOf('ud', autos))} · ind ${kr(monthlyOf('ind', autos))}</span></div></div>`;
+  }
+  html += '</div></div>';
+  el.innerHTML = html;
+}
+
+// Find betalinger der går igen: samme forretning, mindst tre gange, med fast mellemrum
+let suggCache = [];
+function suggestions(){
+  const covered = bills.map(b => (b.match || b.name).toLowerCase());
+  const groups = {};
+  for (const t of txs) {
+    if (t.pending) continue;
+    const k = merchantKey(t.text); if (!k || k.length < 3) continue;
+    const c = catOf(t); if (['overforsel', 'dagligvarer', 'madude', 'firma', 'retur'].includes(c)) continue;
+    (groups[k + '|' + Math.sign(t.amount)] ||= []).push(t);
+  }
+  const out = [];
+  for (const [gk, list] of Object.entries(groups)) {
+    if (list.length < 2) continue;
+    const k = gk.split('|')[0];
+    if (covered.some(c => k.includes(c) || c.includes(k))) continue;
+    list.sort((a, b) => a.date.localeCompare(b.date));
+    const months = new Set(list.map(t => t.date.slice(0, 7)));
+    const gaps = list.slice(1).map((t, i) => daysBetween(parseISO(list[i].date), parseISO(t.date))).sort((a, b) => a - b);
+    const gap = gaps[Math.floor(gaps.length / 2)];
+    const every = gap >= 25 && gap <= 35 && months.size >= 2 ? 'month' : gap >= 85 && gap <= 95 ? 'quarter' : gap >= 355 && gap <= 375 ? 'year' : null;
+    if (!every) continue;
+    // Kun to gange (fx et nyt abonnement): kun med, hvis det er månedligt og samme beløb begge gange
+    if (list.length === 2 && (every !== 'month' || Math.abs(Math.abs(list[0].amount) - Math.abs(list[1].amount)) > Math.abs(list[1].amount) * 0.05)) continue;
+    const amts = list.slice(-3).map(t => Math.abs(t.amount)).sort((a, b) => a - b);
+    const amount = Math.round(amts[1] ?? amts[0]);
+    if (amts[amts.length - 1] > amts[0] * 1.5) continue; // svinger for meget til at være fast
+    const last = list[list.length - 1], e = EVERY[every];
+    // Opsagt? Hvis den sidste er mere end halvanden periode gammel, regnes den ikke med
+    if (daysBetween(parseISO(last.date), today()) > e.m * 30 * 1.5 + 5) continue;
+    let next = parseISO(last.date);
+    while (next <= today()) next = addMonths(next, e.m);
+    // Pænt navn: posteringsteksten uden bankens kode foran og uden referencenumre
+    let nice = last.text.replace(/^(VC|VD|BS|MC|DK|VI)\s+/i, '').split(/\s+/).filter(w => !/\d/.test(w)).slice(0, 3).join(' ');
+    if (nice === nice.toUpperCase()) nice = nice.toLowerCase(); // ingen versaler: "LEBARA MOBILE" bliver "Lebara mobile"
+    out.push({name: cap(nice.length >= 3 ? nice : k), match: k, amount, kind: last.amount > 0 ? 'ind' : 'ud', every, start: iso(next), cat: catOf(last), last: last.date, acc: last.acc});
+  }
+  suggCache = out.sort((a, b) => b.amount - a.amount);
+  return suggCache;
+}
+
+/* ---------- Visning: forbrug ---------- */
+function catRow(c, v, max, mk, note){
+  return `<li><button class="rowbtn line" type="button" data-cat="${esc(c)}" data-month="${esc(mk)}" style="display:block">
+    <span class="spread"><span class="name">${esc(CAT[c]?.n || c)}</span><span class="amount">${kr(v)}</span></span>
+    ${note ? `<span class="meta">${esc(note)}</span>` : ''}<span class="bar" aria-hidden="true"><i class="${(plan.budgets || {})[c] && v > plan.budgets[c] ? 'over' : ''}" style="width:${Math.max(1, Math.round(100 * Math.max(0, v) / max))}%"></i></span></button></li>`;
+}
+function renderSpend(){
+  const el = $('#p-spend');
+  if (!txs.length) { el.innerHTML = `<div class="panel" style="margin-top:16px"><p class="empty">Forbrug vises, når banken er forbundet under Indstillinger.</p></div>`; return; }
+  const latest = monthKey(today());
+  spendMonth ||= latest;
+  const mk = spendMonth, sp = spendByCat(mk);
+  const prevKeys = [1, 2, 3].map(n => shiftMonth(mk, -n)).filter(k => txs.some(t => t.date.startsWith(k)));
+  const prevs = prevKeys.map(k => spendByCat(k));
+  const avg = c => prevs.length ? prevs.reduce((s, p) => s + (p.cats[c] || 0), 0) / prevs.length : null;
+  const avgTotal = prevs.length ? prevs.reduce((s, p) => s + p.total, 0) / prevs.length : null;
+  const oldest = txs.reduce((m, t) => t.date < m ? t.date : m, latest).slice(0, 7);
+  const entries = Object.entries(sp.cats).filter(([, v]) => Math.abs(v) >= 1).sort((a, b) => b[1] - a[1]);
+  const max = entries.length ? Math.max(1, entries[0][1]) : 1;
+
+  el.innerHTML = `
+    <div class="monthnav">
+      <button class="btn btn-sm" type="button" data-month-step="-1" ${mk <= oldest ? 'disabled' : ''} aria-label="Forrige måned">Forrige</button>
+      <h2>${esc(cap(monthName(mk, true)))}</h2>
+      <button class="btn btn-sm" type="button" data-month-step="1" ${mk >= latest ? 'disabled' : ''} aria-label="Næste måned">Næste</button>
+    </div>
+    <div class="stats stats-horizontal bg-base-100 border border-base-300">
+      ${statBox('Brugt', kr(sp.total), avgTotal != null ? `Gennemsnit ${kr(avgTotal)}` : '')}
+      ${(() => { const inc = incomeFor(mk); return statBox('Indkomst efter skat', `<span class="${inc.v < 0 ? 'late' : 'pos'}">${kr(inc.v)}</span>`,
+        (inc.manual ? 'Det, I har skrevet ind' : 'Det, der kom ind på kontiene') + (sp.tax ? ', minus skat ' + kr(sp.tax) : '')); })()}
+      ${(() => { const d = incomeFor(mk).v - sp.total; return statBox('Forskel', `<span class="${d < 0 ? 'late' : 'pos'}">${d < 0 ? '' : '+'}${kr(d)}</span>`, mk === latest ? 'Indtil nu' : ''); })()}
+    </div>
+    <div class="panel"><ul class="rows">${entries.map(([c, v]) => {
+      const a = avg(c);
+      return catRow(c, v, max, mk, [budgetNote(c, v), a != null ? 'Normalt ' + kr(a) : ''].filter(Boolean).join(' · '));
+    }).join('') || '<li><p class="empty">Intet forbrug i denne måned.</p></li>'}</ul></div>
+    <p class="meta">Interne overførsler, fx mellem egne konti og til opsparing, tælles ikke med. "Normalt" er gennemsnittet af de tre måneder før.</p>${dashHeat()}`;
+}
+
+/* ---------- Visning: posteringer ---------- */
+function fillCatSelect(sel, value, withAll){
+  sel.innerHTML = (withAll ? '<option value="">Alle kategorier</option>' : '') + CATS.map(c => `<option value="${c.id}" ${c.id === value ? 'selected' : ''}>${esc(c.n)}</option>`).join('');
+}
+function renderTx(){
+  const el = $('#tx-list');
+  if (!txs.length) { el.innerHTML = `<div class="panel"><p class="empty">Ingen posteringer endnu. Forbind banken under Indstillinger.</p></div>`; return; }
+  const q = $('#tx-q').value.trim().toLowerCase(), cf = $('#tx-cat').value;
+  const list = txs.filter(t => (!q || t.text.toLowerCase().includes(q) || String(Math.abs(t.amount)).includes(q)) && (!cf || catOf(t) === cf))
+    .sort((a, b) => b.date.localeCompare(a.date) || (a.pending ? -1 : 0));
+  const shown = list.slice(0, 250);
+  const multiAcc = new Set(txs.map(t => t.acc)).size > 1;
+  let html = '', cur = '';
+  for (const t of shown) {
+    if (t.date !== cur) {
+      if (cur) html += '</ul></div>';
+      cur = t.date;
+      html += `<div class="panel"><div class="group-head"><span>${esc(cap(fmtLong(parseISO(t.date))))}</span></div><ul class="rows">`;
+    }
+    html += `<li><button class="rowbtn line" type="button" data-tx="${esc(t.id)}">
+      <span class="main"><span class="name">${esc(t.text)}</span><span class="meta">${esc(CAT[catOf(t)]?.n || '')}${multiAcc ? ' · ' + esc(accName(t.acc)) : ''}${t.pending ? ' · reserveret' : ''}${txSpread[t.id] ? ' · fordelt over ' + txSpread[t.id].length + ' mdr.' : ''}</span></span>
+      <span class="amount ${t.amount > 0 ? 'pos' : ''}">${signed(t.amount)}</span></button></li>`;
+  }
+  if (cur) html += '</ul></div>';
+  if (!shown.length) html = `<div class="panel"><p class="empty">Ingen posteringer passer til søgningen.</p></div>`;
+  if (list.length > shown.length) html += `<p class="meta">Viser de nyeste 250 af ${list.length}. Søg for at finde ældre.</p>`;
+  el.innerHTML = html;
+}
+
+/* ---------- Visning: indstillinger ---------- */
+function redirectUrl(){ return location.origin + location.pathname; }
+function renderSettings(){
+  const s = bank.session, demo = txs.some(t => t.demo) || bills.some(b => b.demo);
+  const valid = s && s.validUntil ? new Date(s.validUntil) : null;
+  const daysLeft = valid ? daysBetween(today(), valid) : null;
+  const last = bank.lastSync ? new Date(bank.lastSync) : null;
+  let bankHtml;
+  if (s) {
+    bankHtml = `
+      <p>Forbundet til Jyske Bank${valid ? `, gælder til ${esc(valid.toLocaleDateString('da-DK', {day:'numeric', month:'long', year:'numeric'}))}` : ''}.</p>
+      ${daysLeft != null && daysLeft <= 14 ? `<p class="late">Forbindelsen udløber om ${Math.max(0, daysLeft)} dage. Tryk forny for at logge ind med MitID igen.</p>` : ''}
+      <ul class="rows">${s.accounts.map(a => { const k = accKey(a); return `<li><button class="rowbtn line" type="button" data-acc="${esc(k)}">
+        <span class="main"><span class="name">${esc(accName(a))}</span><span class="meta">${esc(a.iban || '')}${counts(k) ? '' : ' · tæller ikke med'}</span></span>
+        <span class="amount">${balances[k] ? kr(Number(balances[k].amount), true) : ''}</span></button></li>`; }).join('')}</ul>
+      <p class="meta">Tryk på en konto for at give den et navn, vælge om den tæller med i saldoen, eller skjule den.</p>
+      <p class="meta">${last ? 'Sidst hentet ' + esc(last.toLocaleString('da-DK', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})) : 'Ikke hentet endnu'}</p>
+      <div class="row" style="margin-top:10px">
+        <button class="btn btn-primary" type="button" data-act="sync">Hent nu</button>
+        <button class="btn" type="button" data-act="connect">Forny forbindelse</button>
+        <button class="btn btn-ghost" type="button" data-act="disconnect">Afbryd</button>
+      </div>`;
+  } else {
+    bankHtml = `
+      <p class="meta">Henter saldo og posteringer fra Jyske Bank via Enable Banking. I logger ind med MitID, og forbindelsen gælder typisk i 180 dage. Opsætningen står i guiden i mappen okonomi.</p>
+      <form class="form" onsubmit="return false" style="margin-top:10px">
+        <fieldset class="fieldset full"><legend class="fieldset-legend">Adresse på jeres worker</legend>
+          <input class="input w-full" id="bank-worker" type="url" inputmode="url" autocomplete="off" placeholder="https://okonomi-bank.jeres-navn.workers.dev" value="${esc(bank.worker || '')}"></fieldset>
+        <fieldset class="fieldset full"><legend class="fieldset-legend">Adgangskode (APP_TOKEN)</legend>
+          <input class="input w-full" id="bank-token" type="password" autocomplete="off" value="${esc(bank.token || '')}"></fieldset>
+        <div class="full row"><button class="btn btn-primary" type="button" data-act="connect">Forbind til Jyske Bank</button></div>
+      </form>`;
+  }
+  $('#settings').innerHTML = `
+    <section><h2>Bankforbindelse</h2>${bankHtml}
+      <p class="meta" style="margin-top:12px">Redirect-adresse til Enable Banking: <code>${esc(redirectUrl())}</code></p></section>
+    <section><h2>Indkomst og lønningsdag</h2>
+      ${(plan.incomes || []).length ? `<ul class="rows">${plan.incomes.map(i => `<li><div class="line"><span class="main"><span class="name">${esc(i.name || 'Indkomst')}</span>
+        <span class="meta">${i.from ? 'Fra ' + esc(monthName(i.from, true)) + ' · ' : ''}${i.pay === 'last' ? 'Udbetales sidste bankdag' : Number(i.pay) ? 'Udbetales den ' + i.pay + '.' : 'Ikke på kontiene'}</span></span>
+        <span class="amount">${kr(Number(i.amount))}</span></div></li>`).join('')}</ul>`
+        : '<p class="meta">I har ikke skrevet jeres indkomst ind endnu. Den bruges til råderummet og til lønningsdagen i "Tilbage til løn".</p>'}
+      <div class="row" style="margin-top:10px"><button class="btn" type="button" data-act="income">${(plan.incomes || []).length ? 'Ret indkomst' : 'Skriv jeres indkomst'}</button></div></section>
+    <section><h2>Eksempeldata</h2>
+      <p class="meta">Se hvordan appen virker med opdigtede posteringer og faste betalinger. De fjernes igen med ét tryk.</p>
+      <div class="row" style="margin-top:10px">${demo
+        ? '<button class="btn" type="button" data-act="demo-off">Fjern eksempeldata</button>'
+        : '<button class="btn" type="button" data-act="demo-on">Prøv med eksempeldata</button>'}</div></section>
+    <section><h2>Sikkerhedskopi</h2>
+      <p class="meta">Alt ligger kun på denne telefon. Gem en kopi, hvis I skifter telefon, eller vil have det samme på den anden telefon.</p>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" type="button" data-act="export">Gem sikkerhedskopi</button>
+        <button class="btn" type="button" data-act="import">Indlæs sikkerhedskopi</button>
+      </div></section>
+    <section><h2>Udseende</h2>
+      <div class="join" role="radiogroup" aria-label="Udseende">
+        <input class="join-item btn" type="radio" name="theme" value="system" aria-label="Som systemet" ${themeChoice === 'system' ? 'checked' : ''}>
+        <input class="join-item btn" type="radio" name="theme" value="light" aria-label="Lys" ${themeChoice === 'light' ? 'checked' : ''}>
+        <input class="join-item btn" type="radio" name="theme" value="dark" aria-label="Mørk" ${themeChoice === 'dark' ? 'checked' : ''}>
+      </div></section>
+    <section><h2>Slet data</h2>
+      <p class="meta">Sletter faste betalinger, posteringer, kategorier og bankforbindelse på denne telefon.</p>
+      <div class="row" style="margin-top:10px"><button class="btn btn-ghost text-error" type="button" data-act="wipe">Slet alt på denne telefon</button></div></section>
+    <p class="meta">Posteringer går fra Jyske Bank gennem Enable Banking (godkendt af Finanstilsynet i Finland under PSD2) og jeres egen Cloudflare-worker, som ikke gemmer noget. Appen kan kun læse, aldrig betale eller overføre.</p>`;
+  document.querySelectorAll('input[name="theme"]').forEach(r => r.addEventListener('change', () => applyTheme(r.value)));
+}
+
+// En fast betaling, som ikke kan genkendes i banken, kobles til den betaling, der går igen med cirka samme beløb og mellemrum
+const GAP = {week: [6, 8], '2weeks': [13, 15], month: [25, 35], quarter: [85, 95], half: [175, 190], year: [355, 375]};
+function linkBills(){
+  if (!txs.length) return;
+  const since = iso(addDays(today(), -400));
+  let changed = false, groups = null;
+  for (const b of bills) {
+    if (b.every === 'once' || b.linkOff) continue;
+    const key = (b.match || b.name).toLowerCase().trim(), sign = b.kind === 'ind' ? 1 : -1;
+    const near = t => Math.abs(Math.abs(t.amount) - b.amount) <= Math.max(50, b.amount * 0.15);
+    if (key && txs.some(t => Math.sign(t.amount) === sign && near(t) && (t.text.toLowerCase().includes(key) || merchantKey(t.text) === key))) continue;
+    if (!groups) {
+      groups = {};
+      for (const t of txs) {
+        if (t.date < since) continue;
+        const k = merchantKey(t.text); if (!k || k.length < 3) continue;
+        (groups[k + '|' + Math.sign(t.amount)] ||= []).push(t);
+      }
+    }
+    const [lo, hi] = GAP[b.every] || GAP.month;
+    let best = null;
+    for (const [gk, list] of Object.entries(groups)) {
+      const [k, sg] = gk.split('|');
+      if (Number(sg) !== sign || list.length < 2) continue;
+      const hits = list.filter(near).sort((a, c) => a.date.localeCompare(c.date));
+      if (hits.length < 2) continue;
+      const gaps = hits.slice(1).map((t, i) => daysBetween(parseISO(hits[i].date), parseISO(t.date))).sort((a, c) => a - c);
+      const gap = gaps[Math.floor(gaps.length / 2)];
+      if (gap < lo || gap > hi) continue;
+      const diff = Math.abs(hits.reduce((s2, t) => s2 + Math.abs(t.amount), 0) / hits.length - b.amount);
+      if (!best || diff < best.diff) best = {k, diff};
+    }
+    if (best) { b.match = best.k; b.linked = true; changed = true; }
+  }
+  if (changed) save('bills', bills);
+}
+function renderAll(){
+  linkBills();
+  renderOverview(); renderBills(); renderSpend(); renderTx(); renderSettings();
+}
+
+/* ---------- Dialoger ---------- */
+const dlg = $('#dlg'), dlgBody = $('#dlg-body');
+function openDlg(html, focusSel){
+  $('#dlg-body').innerHTML = html;
+  if (!dlg.open) dlg.showModal();
+  const f = focusSel && $('#dlg-body ' + focusSel); if (f) f.focus();
+}
+function openBill(id, preset){
+  const b = id ? bills.find(x => x.id === id) : Object.assign({kind:'ud', every:'month', start: iso(today()), cat:'andet', amount:''}, preset || {});
+  if (!b) return;
+  openDlg(`
+    <h2 id="dlg-title">${id ? 'Ret fast betaling' : 'Ny fast betaling'}</h2>
+    <form class="form" id="bill-form" style="margin-top:12px">
+      <fieldset class="fieldset full"><legend class="fieldset-legend">Navn</legend><input class="input w-full" name="name" required value="${esc(b.name || '')}" placeholder="fx Husleje"></fieldset>
+      <fieldset class="fieldset"><legend class="fieldset-legend">Beløb i kr</legend><input class="input w-full" name="amount" required inputmode="decimal" value="${esc(b.amount === '' ? '' : String(b.amount).replace('.', ','))}" placeholder="fx 9800"></fieldset>
+      <fieldset class="fieldset"><legend class="fieldset-legend">Type</legend>
+        <div class="join" role="radiogroup" aria-label="Type">
+          <input class="join-item btn" type="radio" name="kind" value="ud" aria-label="Udgift" ${b.kind !== 'ind' ? 'checked' : ''}>
+          <input class="join-item btn" type="radio" name="kind" value="ind" aria-label="Indtægt" ${b.kind === 'ind' ? 'checked' : ''}>
+        </div></fieldset>
+      <fieldset class="fieldset"><legend class="fieldset-legend">Hvor tit</legend>
+        <select class="select w-full" name="every">${Object.entries(EVERY).map(([k, e]) => `<option value="${k}" ${k === b.every ? 'selected' : ''}>${esc(e.n)}</option>`).join('')}</select></fieldset>
+      <fieldset class="fieldset"><legend class="fieldset-legend">Næste gang</legend><input class="input w-full" type="date" name="start" required value="${esc(id ? iso(occurrences(b, today(), addDays(today(), 400))[0] || parseISO(b.start)) : b.start)}"></fieldset>
+      <fieldset class="fieldset full"><legend class="fieldset-legend">Kategori</legend><select class="select w-full" name="cat"></select></fieldset>
+      ${accountKeys().length ? `<fieldset class="fieldset full"><legend class="fieldset-legend">Trækkes fra</legend>
+        <select class="select w-full" name="acc">
+          <option value="auto">Den konto, den sidst er set på i banken</option>
+          ${accountKeys().map(k => `<option value="${esc(k)}" ${b.acc === k && !b.auto ? 'selected' : ''}>${esc(accName(k))}</option>`).join('')}
+        </select></fieldset>` : ''}
+      <fieldset class="fieldset full"><legend class="fieldset-legend">Genkend i banken</legend>
+        <input class="input w-full" name="match" value="${esc(b.match || '')}" placeholder="Tekst fra posteringen, fx totalkredit">
+        <p class="label" style="white-space:normal">Når en postering med denne tekst og cirka samme beløb dukker op, bliver betalingen vist som betalt. Tom betyder, at appen selv finder den betaling i banken, der passer.${b.linked ? ' Koblet automatisk til "' + esc(b.match) + '".' : ''}</p></fieldset>
+      <div class="full row" style="margin-top:4px">
+        <button class="btn btn-primary" type="submit">Gem</button>
+        <button class="btn btn-ghost" type="button" data-close>Annuller</button>
+        ${id ? `<button class="btn btn-ghost text-error" type="button" data-del-bill="${esc(id)}" style="margin-left:auto">Slet</button>` : ''}
+      </div>
+    </form>`, 'input[name="name"]');
+  fillCatSelect($('#bill-form select[name="cat"]'), b.cat);
+  $('#bill-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const amount = Number(String(f.get('amount')).replace(/\s|kr/gi, '').replace(/\.(?=\d{3}\b)/g, '').replace(',', '.'));
+    if (!(amount > 0)) { toast('Skriv et beløb større end 0'); e.target.amount.focus(); return; }
+    const next = {
+      id: id || randomId(10), name: String(f.get('name')).trim(), amount, kind: f.get('kind'), every: f.get('every'),
+      start: f.get('start'), cat: f.get('cat'), match: String(f.get('match')).trim().toLowerCase(), paid: (id && b.paid) || {},
+      acc: f.get('acc') || 'auto'
+    };
+    // Har I selv skrevet en tekst, kobler appen ikke om. Tom tekst betyder: find den selv
+    if (next.match && !(b.linked && next.match === b.match)) { next.linked = false; next.linkOff = true; } else if (!next.match) { next.linked = false; next.linkOff = false; } else { next.linked = true; }
+    if (id) bills = bills.map(x => x.id === id ? Object.assign({}, x, next) : x); else bills.push(next);
+    save('bills', bills); dlg.close(); renderAll(); toast(id ? 'Betalingen er opdateret' : 'Betalingen er tilføjet');
+  });
+}
+function openOcc(billId, dateIso){
+  if (billId.startsWith('tx:')) { openTx(billId.slice(3)); return; }
+  const b = findBill(billId); if (!b) return;
+  const d = parseISO(dateIso), st = occStatus(b, d);
+  if (b.auto) {
+    openDlg(`
+      <h2 id="dlg-title">${esc(b.name)}</h2>
+      <p class="meta">${esc(cap(fmtLong(d)))} · ${b.kind === 'ind' ? '+' + kr(b.amount) : kr(-b.amount)}</p>
+      <p style="margin:12px 0">Anslået ud fra banken: ${esc(EVERY[b.every].n.toLowerCase())}, sidst ${esc(fmtDay(parseISO(b.last)))}.</p>
+      <div class="row">
+        <button class="btn btn-primary" type="button" data-auto-save="${esc(b.id)}">Gem som fast betaling</button>
+        <button class="btn" type="button" data-auto-ignore="${esc(b.match + '|' + b.kind)}">Vis ikke</button>
+        <button class="btn btn-ghost" type="button" data-close>Luk</button>
+      </div>`, 'button');
+    return;
+  }
+  const what = st.s === 'paid' ? (st.tx ? `Set i banken ${esc(fmtDay(parseISO(st.tx.date)))}: ${esc(st.tx.text)}, ${kr(st.tx.amount, true)}` : st.manual ? 'Markeret som betalt' : 'Ligger før posteringerne fra banken')
+    : st.s === 'late' ? 'Ikke set i banken endnu' : st.s === 'planned' ? `Planlagt i banken ${esc(fmtDay(parseISO(st.tx.date)))}: ${esc(st.tx.text)}, ${kr(st.tx.amount, true)}` : 'Forventet';
+  openDlg(`
+    <h2 id="dlg-title">${esc(b.name)}</h2>
+    <p class="meta">${esc(cap(fmtLong(d)))} · ${b.kind === 'ind' ? '+' + kr(b.amount) : kr(-b.amount)}</p>
+    <p style="margin:12px 0">${what}</p>
+    <div class="row">
+      ${st.tx ? '' : st.manual
+        ? `<button class="btn" type="button" data-unpay="${esc(b.id)}|${dateIso}">Fjern markering</button>`
+        : `<button class="btn btn-primary" type="button" data-pay="${esc(b.id)}|${dateIso}">Marker som betalt</button>`}
+      <button class="btn" type="button" data-bill="${esc(b.id)}">Ret fast betaling</button>
+      <button class="btn btn-ghost" type="button" data-close>Luk</button>
+    </div>`, 'button');
+}
+// back: når posteringen er åbnet fra en liste (fx en kategori i en måned), går Gem og Luk tilbage til den
+function openTx(id, back){
+  const t = txs.find(x => x.id === id); if (!t) return;
+  const key = merchantKey(t.text), c = catOf(t);
+  openDlg(`
+    <h2 id="dlg-title" style="overflow-wrap:anywhere">${esc(t.text)}</h2>
+    <p class="meta">${esc(cap(fmtLong(parseISO(t.date))))}${t.pending ? ' · reserveret' : ''}</p>
+    <p class="serif ${t.amount > 0 ? 'pos' : ''}" style="font-size:1.6rem;margin:8px 0 4px">${signed(t.amount)}</p>
+    <form class="form" id="tx-form" style="margin-top:8px">
+      <fieldset class="fieldset full"><legend class="fieldset-legend">Kategori</legend><select class="select w-full" name="cat"></select>
+        ${t.amount > 0 ? '<p class="label" style="white-space:normal">Penge tilbage for et udlæg, fx billetter eller en fælles tur? Vælg samme kategori som udgiften, så tæller kun jeres egen andel.</p>' : ''}</fieldset>
+      ${key ? `<label class="label full text-base-content" style="white-space:normal"><input type="checkbox" class="checkbox checkbox-primary" name="all" ${t.amount > 0 && /mobilepay/i.test(t.text) ? '' : 'checked'}> Brug for alle posteringer fra "${esc(key)}"</label>` : ''}
+      ${t.amount < 0 && !NOT_SPEND.has(c) ? `<fieldset class="fieldset full"><legend class="fieldset-legend">Type</legend>
+        <select class="select w-full" name="bucket">
+          <option value="">Automatisk (${esc(BUCKETS[bucketOf(Object.assign({}, t, {id: '\u0000'}))].toLowerCase())})</option>
+          ${Object.entries(BUCKETS).map(([k, n]) => `<option value="${k}" ${txBucket[t.id] === k ? 'selected' : ''}>${esc(n)}</option>`).join('')}
+        </select></fieldset>` : ''}
+      <fieldset class="fieldset full"><legend class="fieldset-legend">Fordel over måneder</legend>
+        <div class="row"><input class="input" style="flex:1;min-width:140px" type="month" name="spreadFrom" aria-label="Fra måned" value="${esc((txSpread[t.id] || [])[0] || '')}">
+        <span class="meta">til</span><input class="input" style="flex:1;min-width:140px" type="month" name="spreadTo" aria-label="Til måned" value="${esc((txSpread[t.id] || []).slice(-1)[0] || '')}"></div>
+        <p class="label" style="white-space:normal">Fx skat eller en forsikring, der dækker flere måneder. Beløbet deles ligeligt ud på månederne. Tomt betyder kun i den måned, den er betalt.</p></fieldset>
+      <div class="full row">
+        <button class="btn btn-primary" type="submit">Gem</button>
+        <button class="btn" type="button" data-tx-bill="${esc(t.id)}">Gør til fast betaling</button>
+        ${back ? `<button class="btn btn-ghost" type="button" data-cat="${esc(back.c)}" data-month="${esc(back.mk)}" data-scroll="${back.scroll || 0}">Tilbage</button>`
+          : '<button class="btn btn-ghost" type="button" data-close>Luk</button>'}
+      </div>
+    </form>`, 'select');
+  fillCatSelect($('#tx-form select[name="cat"]'), c);
+  $('#tx-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const f = new FormData(e.target), cat = f.get('cat');
+    const sf = f.get('spreadFrom'), st = f.get('spreadTo');
+    if (sf && st && st >= sf) { const ms = []; for (let m = sf; m <= st && ms.length < 36; m = shiftMonth(m, 1)) ms.push(m); txSpread[t.id] = ms; }
+    else delete txSpread[t.id];
+    save('txSpread', txSpread);
+    if (f.has('bucket')) { if (f.get('bucket')) txBucket[t.id] = f.get('bucket'); else delete txBucket[t.id]; save('txBucket', txBucket); }
+    if (f.get('all') && key) { rules[key] = cat; delete txCat[t.id]; Object.keys(txCat).forEach(k => { const x = txs.find(y => y.id === k); if (x && merchantKey(x.text) === key) delete txCat[k]; }); save('rules', rules); }
+    else txCat[t.id] = cat;
+    save('txCat', txCat);
+    if (back) { renderAll(); openCat(back.c, back.mk, back.scroll); } else { dlg.close(); renderAll(); }
+    toast('Kategorien er gemt');
+  });
+}
+function openCat(c, mk, scroll){
+  const list = txs.filter(t => t.date.startsWith(mk) && catOf(t) === c).sort((a, b) => b.date.localeCompare(a.date));
+  openDlg(`
+    <h2 id="dlg-title">${esc(CAT[c]?.n || c)}</h2>
+    <p class="meta">${esc(cap(monthName(mk, true)))} · ${list.length} ${list.length === 1 ? 'postering' : 'posteringer'}</p>
+    <ul class="rows" style="margin-top:8px">${list.map(t => `<li><button class="rowbtn line" type="button" data-tx="${esc(t.id)}" data-back-cat="${esc(c)}" data-back-month="${esc(mk)}">
+      <span class="when">${esc(fmtDay(parseISO(t.date)))}</span><span class="main"><span class="name">${esc(t.text)}</span></span>
+      <span class="amount ${t.amount > 0 ? 'pos' : ''}">${signed(t.amount)}</span></button></li>`).join('')}</ul>
+    ${NOT_SPEND.has(c) ? '' : `<form class="row" id="budget-form" style="margin-top:12px;align-items:end">
+      <fieldset class="fieldset" style="flex:1;min-width:160px"><legend class="fieldset-legend">Budget pr. måned for ${esc((CAT[c]?.n || c).toLowerCase())}</legend>
+        <input class="input w-full" name="budget" inputmode="decimal" placeholder="Intet budget" value="${esc((plan.budgets || {})[c] || '')}"></fieldset>
+      <button class="btn" type="submit">Gem budget</button></form>`}
+    <div class="row" style="margin-top:12px"><button class="btn btn-ghost" type="button" data-close>Luk</button></div>`, scroll ? null : 'button');
+  // Tilbage fra en postering: samme sted i listen
+  if (scroll) dlgBody.scrollTop = Number(scroll);
+  $('#budget-form')?.addEventListener('submit', e => {
+    e.preventDefault();
+    const v = parseKr(e.target.budget.value);
+    plan.budgets = plan.budgets || {};
+    if (v > 0) plan.budgets[c] = v; else delete plan.budgets[c];
+    save('plan', plan); dlg.close(); renderAll(); toast(v > 0 ? 'Budgettet er gemt' : 'Budgettet er fjernet');
+  });
+}
+
+/* ---------- Bank: Enable Banking via jeres worker ---------- */
+async function bankCall(method, path, body){
+  if (!bank.worker || !bank.token) throw new Error('Skriv adressen på jeres worker og adgangskoden først');
+  let res;
+  try {
+    res = await fetch(bank.worker.replace(/\/+$/, '') + path, {
+      method, headers: {'content-type': 'application/json', 'x-app-token': bank.token},
+      body: body ? JSON.stringify(body) : undefined
+    });
+  } catch (e) { throw new Error('Kunne ikke nå jeres worker. Tjek adressen og internetforbindelsen.'); }
+  let data = null; try { data = await res.json(); } catch (e) {}
+  if (!res.ok) {
+    const m = data && (data.message || data.error || data.detail);
+    throw new Error((typeof m === 'string' ? m : m ? JSON.stringify(m) : '') || 'Fejl ' + res.status);
+  }
+  return data || {};
+}
+function readBankFields(){
+  const w = $('#bank-worker'), t = $('#bank-token');
+  if (w) bank.worker = w.value.trim();
+  if (t) bank.token = t.value.trim();
+  save('bank', bank);
+}
+async function connectBank(){
+  readBankFields();
+  if (!/^https:\/\//.test(bank.worker || '')) { toast('Skriv adressen på jeres worker, den starter med https://'); $('#bank-worker')?.focus(); return; }
+  setStatus('Finder Jyske Bank…');
+  const list = await bankCall('GET', '/aspsps?country=DK&psu_type=personal');
+  const all = list.aspsps || [];
+  const a = all.find(x => /^jyske bank$/i.test(x.name)) || all.find(x => /jyske/i.test(x.name));
+  if (!a) throw new Error('Jyske Bank blev ikke fundet hos Enable Banking');
+  const maxSec = Number(a.maximum_consent_validity) || 90 * 86400;
+  const validUntil = new Date(Date.now() + Math.min(maxSec, 180 * 86400) * 1000 - 3600000).toISOString();
+  const state = randomId();
+  save('authState', state);
+  const r = await bankCall('POST', '/auth', {
+    access: {valid_until: validUntil}, aspsp: {name: a.name, country: 'DK'},
+    state, redirect_url: redirectUrl(), psu_type: 'personal'
+  });
+  if (!r.url) throw new Error('Enable Banking sendte ingen login-adresse');
+  setStatus('Sender jer videre til MitID…');
+  location.href = r.url;
+}
+async function handleReturn(){
+  const q = new URLSearchParams(location.search);
+  if (!q.has('code') && !q.has('error')) return false;
+  history.replaceState(null, '', location.pathname);
+  selectTab($('#tab-settings'));
+  if (q.get('error')) { setStatus('Banken afbrød forbindelsen: ' + (q.get('error_description') || q.get('error')), true); return true; }
+  if (q.get('state') !== load('authState', '')) { setStatus('Svaret fra banken passede ikke til denne telefon. Prøv at forbinde igen.', true); return true; }
+  drop('authState');
+  setStatus('Opretter forbindelse…');
+  const s = await bankCall('POST', '/sessions', {code: q.get('code')});
+  const hidden = bank.hidden || [];
+  bank.session = {
+    id: s.session_id, validUntil: s.access && s.access.valid_until,
+    accounts: (s.accounts || []).map(a => {
+      const iban = (a.account_id && a.account_id.iban) || '';
+      return {uid: a.uid, key: iban || a.uid, iban, holder: a.name || '', product: a.product || a.details || '', currency: a.currency};
+    }).filter(a => !hidden.includes(a.key))
+  };
+  bank.lastSync = null;
+  save('bank', bank);
+  removeDemo();
+  await syncBank();
+  return true;
+}
+function pickBalance(list){
+  const order = ['ITAV', 'CLAV', 'XPCD', 'ITBD', 'CLBD', 'OPAV', 'OTHR'];
+  const b = (list || []).slice().sort((x, y) => (order.indexOf(x.balance_type) + 99) % 99 - (order.indexOf(y.balance_type) + 99) % 99)[0];
+  if (!b) return null;
+  const amt = Number(b.balance_amount && b.balance_amount.amount);
+  return b.credit_debit_indicator === 'DBIT' ? -Math.abs(amt) : amt;
+}
+function mapTx(t, uid, i){
+  const raw = Number(t.transaction_amount && t.transaction_amount.amount) || 0;
+  const amount = t.credit_debit_indicator === 'DBIT' ? -Math.abs(raw) : t.credit_debit_indicator === 'CRDT' ? Math.abs(raw) : raw;
+  const who = amount < 0 ? t.creditor && t.creditor.name : t.debtor && t.debtor.name;
+  const rem = [].concat(t.remittance_information || []).filter(Boolean).join(' ');
+  const text = (who && !rem.toLowerCase().includes(String(who).toLowerCase()) ? who + ' ' + rem : rem || who || t.bank_transaction_code?.description || 'Postering').replace(/\s+/g, ' ').trim();
+  const date = t.booking_date || t.value_date || t.transaction_date || iso(today());
+  const ref = t.entry_reference || t.transaction_id;
+  const pending = t.status === 'PDNG';
+  // Reserverede posteringer har ofte ingen reference og kan komme igen på flere sider: samme id, så de kun gemmes én gang
+  const own = pending ? 'p' + hash(date + '|' + amount + '|' + text) : hash(date + '|' + amount + '|' + text + '|' + i);
+  return {id: uid + ':' + (ref || own), acc: uid, date, amount, text, pending};
+}
+async function fetchTx(uid, since){
+  const all = []; let key = null, n = 0;
+  do {
+    const qs = new URLSearchParams({date_from: since}); if (key) qs.set('continuation_key', key);
+    const r = await bankCall('GET', `/accounts/${encodeURIComponent(uid)}/transactions?${qs}`);
+    all.push(...(r.transactions || [])); key = r.continuation_key;
+  } while (key && ++n < 60);
+  return all;
+}
+let syncing = false;
+async function syncBank(){
+  const s = bank.session; if (!s || syncing) return;
+  syncing = true;
+  try {
+    for (const [i, a] of s.accounts.entries()) {
+      const k = accKey(a);
+      setStatus(`Henter ${accName(a)} (${i + 1} af ${s.accounts.length})…`);
+      const bal = await bankCall('GET', `/accounts/${encodeURIComponent(a.uid)}/balances`);
+      const amt = pickBalance(bal.balances);
+      if (amt != null) balances[k] = {amount: amt, date: new Date().toISOString()};
+      let since = bank.lastSync ? iso(addDays(new Date(bank.lastSync), -10)) : iso(addDays(today(), -365)), raw;
+      try { raw = await fetchTx(a.uid, since); }
+      catch (e) { if (bank.lastSync) throw e; since = iso(addDays(today(), -89)); raw = await fetchTx(a.uid, since); }
+      // Kontonummeret i id'et, ikke Enable Bankings uid: det skifter, når forbindelsen fornyes
+      const seen = new Set(), fresh = raw.map((t, j) => mapTx(t, k, j)).filter(t => !seen.has(t.id) && seen.add(t.id));
+      const ids = new Set(fresh.map(t => t.id));
+      // Reserverede posteringer skifter id, når de bogføres: erstat dem fra perioden
+      txs = txs.filter(t => !(t.acc === k && (ids.has(t.id) || (t.pending && t.date >= since)))).concat(fresh);
+    }
+    const cutoff = iso(addDays(today(), -731));
+    txs = txs.filter(t => t.date >= cutoff);
+    dedupePending();
+    bank.lastSync = new Date().toISOString();
+    save('tx', txs); save('balances', balances); save('bank', bank);
+    setStatus('Hentet fra Jyske Bank ' + new Date().toLocaleTimeString('da-DK', {hour:'2-digit', minute:'2-digit'}));
+    renderAll();
+  } catch (e) {
+    const expired = /expired|udløb|session|401|403/i.test(e.message);
+    setStatus((expired ? 'Bankforbindelsen skal fornyes under Indstillinger. ' : 'Kunne ikke hente fra banken: ') + e.message, true);
+  } finally { syncing = false; }
+}
+async function disconnect(){
+  if (!confirm('Afbryd forbindelsen til Jyske Bank? Posteringerne bliver liggende på telefonen.')) return;
+  const id = bank.session && bank.session.id;
+  if (id) bankCall('DELETE', '/sessions/' + encodeURIComponent(id)).catch(() => {});
+  bank.session = null; bank.lastSync = null; balances = {};
+  save('bank', bank); save('balances', balances); renderAll(); setStatus('Forbindelsen til banken er afbrudt');
+}
+
+/* ---------- Eksempeldata ---------- */
+function demoData(){
+  let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  const t0 = today(), out = [];
+  const add = (d, amount, text) => { if (d <= t0) out.push({id: 'demo:' + out.length, acc: 'demo', date: iso(d), amount: Math.round(amount * 100) / 100, text, demo: true}); };
+  for (let m = -4; m <= 0; m++) {
+    const first = new Date(t0.getFullYear(), t0.getMonth() + m, 1), dim = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    const day = n => new Date(first.getFullYear(), first.getMonth(), Math.min(n, dim));
+    add(day(1), -9850, 'Betalingsservice Boligforeningen Vest');
+    add(day(1), -3640, 'Betalingsservice Daginstitution Solsikken');
+    add(day(5), -129, 'Netflix.com');
+    add(day(9), -179, 'Spotify AB');
+    add(day(12), -249, 'Telia Danmark');
+    add(day(15), -760 - Math.round(rnd() * 120), 'Betalingsservice Norlys Energi');
+    if ((first.getMonth() % 3) === 0) add(day(3), -2135, 'Betalingsservice Tryg Forsikring');
+    add(day(dim - 1), 26850, 'Lønoverførsel');
+    add(day(dim - 1), 23400, 'Løn');
+    add(day(20), 1404, 'Børne- og ungeydelse Udbetaling Danmark');
+    for (let d = 1; d <= dim; d++) {
+      const r = rnd();
+      if (r < 0.32) add(day(d), -(120 + Math.round(rnd() * 650)), ['Dankort-nota NETTO 7311', 'Dankort-nota REMA 1000 Nord', 'Visa/Dankort FØTEX Centrum', 'Dankort-nota LIDL 0420'][Math.floor(rnd() * 4)]);
+      else if (r < 0.38) add(day(d), -(450 + Math.round(rnd() * 300)), 'Dankort-nota SHELL Ringvejen');
+      else if (r < 0.43) add(day(d), -(160 + Math.round(rnd() * 220)), ['Visa/Dankort WOLT', 'Dankort-nota SUNSET BOULEVARD', 'Visa/Dankort JUST EAT'][Math.floor(rnd() * 3)]);
+      else if (r < 0.48) add(day(d), -(50 + Math.round(rnd() * 400)), 'MobilePay ' + ['Anne', 'Fodboldklubben', 'Mette'][Math.floor(rnd() * 3)]);
+      else if (r < 0.51) add(day(d), -(150 + Math.round(rnd() * 700)), ['Visa/Dankort MATAS', 'Visa/Dankort H&M', 'Visa/Dankort IKEA'][Math.floor(rnd() * 3)]);
+      else if (r < 0.53) add(day(d), -(60 + Math.round(rnd() * 250)), 'Dankort-nota APOTEKET');
+    }
+    add(day(2), -5000, 'Overførsel til opsparing');
+  }
+  if (out.length) out[out.length - 1].pending = true;
+  const y = t0.getFullYear(), mo = t0.getMonth();
+  const startOf = (n) => iso(new Date(y, mo - 4, n));
+  const b = (name, amount, kind, every, start, cat, match) => ({id: 'demo-' + randomId(6), name, amount, kind, every, start, cat, match, paid: {}, demo: true});
+  const lastDay = new Date(y, mo - 3, 0).getDate() - 1;
+  return {
+    tx: out,
+    bills: [
+      b('Husleje', 9850, 'ud', 'month', startOf(1), 'bolig', 'boligforeningen'),
+      b('Institution', 3640, 'ud', 'month', startOf(1), 'born', 'daginstitution'),
+      b('El', 800, 'ud', 'month', startOf(15), 'forsyning', 'norlys'),
+      b('Netflix', 129, 'ud', 'month', startOf(5), 'abonnement', 'netflix'),
+      b('Forsikring', 2135, 'ud', 'quarter', iso(new Date(y, mo - (mo % 3), 3)), 'forsikring', 'tryg'),
+      b('Bilforsikring', 4380, 'ud', 'year', iso(new Date(y, mo + 1, 10)), 'forsikring', ''),
+      b('Løn', 26850, 'ind', 'month', iso(new Date(y, mo - 4, lastDay)), 'indkomst', 'lønoverførsel'),
+      b('Løn 2', 23400, 'ind', 'month', iso(new Date(y, mo - 4, lastDay)), 'indkomst', 'løn')
+    ],
+    balances: {demo: {amount: 21480, name: 'Budgetkonto (eksempel)', date: new Date().toISOString()}}
+  };
+}
+function addDemo(){
+  const d = demoData();
+  txs = txs.filter(t => !t.demo).concat(d.tx); bills = bills.filter(b => !b.demo).concat(d.bills);
+  if (!bank.session) balances = d.balances;
+  save('tx', txs); save('bills', bills); save('balances', balances); renderAll(); toast('Eksempeldata er lagt ind');
+}
+function removeDemo(){
+  txs = txs.filter(t => !t.demo); bills = bills.filter(b => !b.demo);
+  if (balances.demo) delete balances.demo;
+  save('tx', txs); save('bills', bills); save('balances', balances);
+}
+
+/* ---------- Sikkerhedskopi ---------- */
+function exportData(){
+  const data = {app: 'okonomi', version: 1, saved: new Date().toISOString(), bills, tx: txs, rules, txCat, balances, plan, loans, txBucket, txSpread};
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], {type: 'application/json'}));
+  a.download = `okonomi-${iso(today())}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+$('#file-import').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (d.app !== 'okonomi') throw new Error('Filen er ikke en sikkerhedskopi fra økonomi-appen');
+    if (!confirm('Erstat faste betalinger, posteringer og kategorier på denne telefon med indholdet af filen?')) return;
+    bills = d.bills || []; txs = d.tx || []; rules = d.rules || {}; txCat = d.txCat || {}; plan = d.plan || plan; loans = d.loans || loans; txBucket = d.txBucket || {}; txSpread = d.txSpread || {};
+    if (!bank.session) balances = d.balances || {};
+    ['bills', 'tx', 'rules', 'txCat', 'balances', 'plan', 'loans', 'txBucket', 'txSpread'].forEach(k => save(k, {bills, tx: txs, rules, txCat, balances, plan, loans, txBucket, txSpread}[k]));
+    renderAll(); toast('Sikkerhedskopien er indlæst');
+  } catch (err) { toast('Kunne ikke læse filen: ' + err.message); }
+});
+
+/* ---------- Lys og mørk tilstand ---------- */
+const DARK_MQ = window.matchMedia('(prefers-color-scheme: dark)');
+let themeChoice = 'system';
+function effectiveTheme(){ return themeChoice === 'system' ? (DARK_MQ.matches ? 'dark' : 'light') : themeChoice; }
+function applyTheme(choice){
+  themeChoice = ['light', 'dark'].includes(choice) ? choice : 'system';
+  if (themeChoice === 'system') delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = themeChoice;
+  save('theme', themeChoice);
+  $('#btn-theme').textContent = effectiveTheme() === 'dark' ? 'Lys tilstand' : 'Mørk tilstand';
+  document.querySelectorAll('input[name="theme"]').forEach(r => { r.checked = r.value === themeChoice; });
+}
+$('#btn-theme').addEventListener('click', () => applyTheme(effectiveTheme() === 'dark' ? 'light' : 'dark'));
+DARK_MQ.addEventListener('change', () => { if (themeChoice === 'system') applyTheme('system'); });
+
+/* ---------- Faneblade ---------- */
+const TABS = [...document.querySelectorAll('.tab')];
+function selectTab(tab, focus){
+  TABS.forEach(t => {
+    const on = t === tab;
+    t.setAttribute('aria-selected', on); t.classList.toggle('tab-active', on); t.tabIndex = on ? 0 : -1;
+    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+  });
+  document.querySelector('.wrap').classList.toggle('wide', tab.id === 'tab-overview');
+  if (focus) tab.focus();
+  window.scrollTo(0, 0);
+  try { sessionStorage.setItem(LS + 'tab', tab.id); } catch (e) {}
+}
+TABS.forEach((t, i) => {
+  t.addEventListener('click', () => selectTab(t));
+  t.addEventListener('keydown', e => {
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (d) { e.preventDefault(); selectTab(TABS[(i + d + TABS.length) % TABS.length], true); }
+  });
+});
+
+/* ---------- Ny version ---------- */
+// Den udgivne side har en app-version. Når appen kommer frem igen, og hver halve time, ser den efter en nyere.
+// Er der en, genindlæses siden, men aldrig midt i en dialog, et felt eller en hentning fra banken.
+const APP_VER = document.querySelector('meta[name="app-version"]')?.content;
+let newVer = false, verAt = 0;
+async function checkVersion(){
+  if (!APP_VER || newVer || !navigator.onLine || Date.now() - verAt < 60000) return;
+  verAt = Date.now();
+  try {
+    const html = await fetch(location.pathname + '?v=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '');
+    const m = html.match(/<meta name="app-version" content="([^"]+)"/);
+    if (m && m[1] !== APP_VER) { newVer = true; reloadIfIdle(); }
+  } catch {}
+}
+function reloadIfIdle(){
+  if (!newVer || syncing || dlg.open || document.activeElement?.matches('input, select, textarea')) return;
+  location.reload();
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkVersion(); });
+setInterval(checkVersion, 30 * 60000);
+dlg.addEventListener('close', () => setTimeout(reloadIfIdle, 300));
+document.addEventListener('focusout', () => setTimeout(reloadIfIdle, 300));
+
+/* ---------- Hændelser ---------- */
+async function run(fn){ try { await fn(); } catch (e) { setStatus(e.message, true); toast(e.message); } }
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if ('close' in d) { dlg.close(); return; }
+  if (d.go) { if (dlg.open) dlg.close(); selectTab(document.getElementById(d.go), true); return; }
+  if (d.occ) { const [id, dt] = d.occ.split('|'); openOcc(id, dt); return; }
+  if (d.bill) { openBill(d.bill); return; }
+  if (d.tx) { openTx(d.tx, d.backCat ? {c: d.backCat, mk: d.backMonth, scroll: dlgBody.scrollTop} : null); return; }
+  if (d.acc) { openAccount(d.acc); return; }
+  if (d.loan) { openLoan(d.loan); return; }
+  if (d.delLoan) { if (!confirm('Slet lånet?')) return; loans = loans.filter(l => l.id !== d.delLoan); save('loans', loans); dlg.close(); renderAll(); return; }
+  if (d.monthGo) { spendMonth = d.monthGo; selectTab($('#tab-spend'), true); renderSpend(); return; }
+  if (d.accOcc) { openAccOcc(d.accOcc); return; }
+  if (d.hideAcc) { hideAccount(d.hideAcc); return; }
+  if (d.autoSave) { const a = autoBills().find(x => x.id === d.autoSave); if (a) openBill(null, Object.assign({}, a, {id: undefined, auto: undefined})); return; }
+  if (d.autoIgnore) {
+    ignored = [...new Set([...ignored, d.autoIgnore])]; save('ignored', ignored);
+    if (dlg.open) dlg.close(); renderAll(); toast('Den vises ikke længere som anslået betaling'); return;
+  }
+  if (d.cat) { openCat(d.cat, d.month, d.scroll); return; }
+  if (d.monthStep) { spendMonth = shiftMonth(spendMonth, Number(d.monthStep)); renderSpend(); $(`[data-month-step="${d.monthStep}"]`)?.focus(); return; }
+  if (d.txBill) {
+    const t = txs.find(x => x.id === d.txBill); if (!t) return;
+    const k = merchantKey(t.text), nd = addMonths(parseISO(t.date), 1);
+    openBill(null, {name: cap(k || t.text), match: k, amount: Math.abs(t.amount), kind: t.amount > 0 ? 'ind' : 'ud', start: iso(nd < today() ? addMonths(nd, 1) : nd), cat: catOf(t)});
+    return;
+  }
+  if (d.delBill) {
+    const x = bills.find(y => y.id === d.delBill);
+    if (!x || !confirm(`Slet "${x.name}"?`)) return;
+    bills = bills.filter(y => y.id !== d.delBill); save('bills', bills); dlg.close(); renderAll(); toast('Betalingen er slettet'); return;
+  }
+  if (d.pay || d.unpay) {
+    const [id, dt] = (d.pay || d.unpay).split('|'), x = bills.find(y => y.id === id); if (!x) return;
+    x.paid = x.paid || {};
+    if (d.pay) x.paid[dt] = true; else delete x.paid[dt];
+    save('bills', bills); dlg.close(); renderAll(); return;
+  }
+  switch (d.act) {
+    case 'new-bill': openBill(null); break;
+    case 'income': openIncome(); break;
+    case 'new-loan': openLoan(null); break;
+    case 'connect': run(connectBank); break;
+    case 'sync': run(syncBank); break;
+    case 'disconnect': run(disconnect); break;
+    case 'demo-on': addDemo(); break;
+    case 'demo-off': removeDemo(); renderAll(); toast('Eksempeldata er fjernet'); break;
+    case 'export': exportData(); break;
+    case 'import': $('#file-import').click(); break;
+    case 'wipe':
+      if (!confirm('Slet alle data i økonomi-appen på denne telefon? Det kan ikke fortrydes.')) return;
+      ['bills', 'tx', 'rules', 'txCat', 'balances', 'bank', 'authState', 'ignored', 'plan', 'loans', 'txBucket', 'txSpread'].forEach(drop); ignored = []; plan = {}; loans = []; txBucket = {}; txSpread = {};
+      bills = []; txs = []; rules = {}; txCat = {}; balances = {}; bank = {};
+      renderAll(); toast('Alt er slettet på denne telefon'); break;
+  }
+});
+document.addEventListener('change', e => { if (e.target.id === 'bank-worker' || e.target.id === 'bank-token') readBankFields(); });
+$('#tx-q').addEventListener('input', () => { clearTimeout(renderTx.h); renderTx.h = setTimeout(renderTx, 150); });
+$('#tx-cat').addEventListener('change', renderTx);
+
+window.addEventListener('error', e => { try { toast('Fejl: ' + (e.message || 'ukendt') + ' (linje ' + (e.lineno || '?') + ')'); } catch (x) {} });
+window.addEventListener('unhandledrejection', e => { try { toast('Fejl: ' + ((e.reason && e.reason.message) || e.reason || 'ukendt')); } catch (x) {} });
+
+(async function init(){
+  applyTheme(load('theme', 'system'));
+  migrateAccounts();
+  dedupePending();
+  fillCatSelect($('#tx-cat'), '', true);
+  try { const t = sessionStorage.getItem(LS + 'tab'); if (t && document.getElementById(t)) selectTab(document.getElementById(t)); } catch (e) {}
+  renderAll();
+  await run(async () => {
+    const returned = await handleReturn();
+    if (returned) return;
+    // Hent nyt fra banken, når appen åbnes, højst hver anden time
+    if (bank.session && (!bank.lastSync || Date.now() - new Date(bank.lastSync) > 2 * 3600000)) await syncBank();
+    else if (bank.lastSync) setStatus('Sidst hentet fra Jyske Bank ' + new Date(bank.lastSync).toLocaleString('da-DK', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}));
+  });
+})();
+</script>
+</body>
+</html>
